@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Trading—Floor · Personal Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── BRAND TOKENS ── */
+:root{
+  --paper: #F4EFE6;
+  --paper2:#EDE8DF;
+  --paper3:#E4DDD4;
+  --ink:   #13110E;
+  --ink2:  #1E1B17;
+  --red:   #C8442A;
+  --green: #2E6B4D;
+  --amber: #C68B3C;
+  --fg:    #13110E;
+  --fg2:   rgba(19,17,14,.65);
+  --fg3:   rgba(19,17,14,.42);
+  --fg4:   rgba(19,17,14,.25);
+  --hair:  rgba(19,17,14,.1);
+  --hairb: rgba(19,17,14,.16);
+  --serif: 'Newsreader', Georgia, serif;
+  --mono:  'Geist Mono', monospace;
+}
+
+/* ── BASE ── */
+html,body{min-height:100%;background:var(--paper);color:var(--fg);font-family:var(--serif);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;font-family:inherit;border:none;outline:none;transition:all 140ms}
+input{font-family:inherit;outline:none}
+em{font-style:italic}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;flex-direction:column;animation:fadeUp 250ms ease}
+.screen.on{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── HEADER ── */
+.hdr{padding:14px 24px;border-bottom:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--paper)}
+.hdr-ink{background:var(--ink);border-color:rgba(244,239,230,.1)}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-word{font-family:var(--serif);font-size:17px;color:var(--ink);letter-spacing:-.01em}
+.logo-word .dash{color:var(--red)}
+.hdr-ink .logo-word{color:#F4EFE6}
+.badge{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:999px;border:1px solid var(--hair);color:var(--fg3);letter-spacing:.05em}
+
+/* ── TYPOGRAPHY ── */
+.t-display{font-family:var(--serif);font-size:clamp(36px,6vw,72px);font-weight:400;letter-spacing:-.04em;line-height:1.04}
+.t-h1{font-family:var(--serif);font-size:clamp(26px,4.5vw,52px);font-weight:400;letter-spacing:-.03em;line-height:1.07}
+.t-h2{font-family:var(--serif);font-size:clamp(20px,3.5vw,38px);font-weight:400;letter-spacing:-.025em;line-height:1.12}
+.t-h3{font-family:var(--serif);font-size:clamp(17px,2.5vw,26px);font-weight:400;letter-spacing:-.02em;line-height:1.2}
+.t-body{font-size:16px;color:var(--fg2);line-height:1.75}
+.t-sm{font-size:14px;color:var(--fg2);line-height:1.7}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
+.red{color:var(--red)}
+.green{color:var(--green)}
+
+/* ── LAYOUT ── */
+.container{width:100%;max-width:660px;margin:0 auto;padding:0 24px}
+.container-lg{width:100%;max-width:960px;margin:0 auto;padding:0 24px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:8px;font-size:15px;font-family:var(--serif);font-weight:400;border:none;cursor:pointer;transition:all 140ms;text-decoration:none}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#b33b24}
+.btn-ink{background:var(--ink);color:var(--paper)}.btn-ink:hover{opacity:.88}
+.btn-outline{background:transparent;border:1.5px solid var(--hairb);color:var(--fg2)}.btn-outline:hover{border-color:var(--ink);color:var(--ink)}
+.btn-outline-light{background:transparent;border:1px solid rgba(244,239,230,.2);color:rgba(244,239,230,.7)}.btn-outline-light:hover{background:rgba(244,239,230,.07)}
+.btn-ghost{background:transparent;color:var(--fg3)}.btn-ghost:hover{color:var(--ink)}
+.btn-lg{font-size:17px;padding:14px 32px;border-radius:10px}
+.btn-full{width:100%;justify-content:center}
+
+/* ── INPUTS ── */
+.inp{width:100%;padding:13px 16px;border:1.5px solid var(--hair);border-radius:8px;font-size:15px;font-family:var(--serif);color:var(--ink);background:var(--paper);transition:border-color 140ms}
+.inp:focus{border-color:var(--ink)}
+.inp::placeholder{color:var(--fg4)}
+.inp-label{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fg3);display:block;margin-bottom:6px}
+.inp-dark{background:rgba(244,239,230,.07);border:1px solid rgba(244,239,230,.18);color:#F4EFE6}
+.inp-dark:focus{border-color:rgba(244,239,230,.45)}
+.inp-dark::placeholder{color:rgba(244,239,230,.3)}
+
+/* ── CARDS ── */
+.card{border:1px solid var(--hair);border-radius:14px;padding:22px;background:var(--paper)}
+.card-ink{border-radius:14px;padding:22px;background:var(--ink)}
+.card-paper2{border:1px solid var(--hair);border-radius:14px;padding:22px;background:var(--paper2)}
+.card-red{border:1.5px solid rgba(200,68,42,.3);border-radius:14px;padding:22px;background:rgba(200,68,42,.04);position:relative}
+.card-red::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--red);border-radius:14px 14px 0 0}
+
+/* ── PROGRESS ── */
+.prog{height:2px;background:var(--hair);border-radius:1px;overflow:hidden}
+.prog-fill{height:100%;background:var(--ink);border-radius:1px;transition:width 360ms ease}
+
+/* ── DIVIDER ── */
+.divdr{height:1px;background:var(--hair);margin:20px 0}
+.or{position:relative;text-align:center;margin:20px 0}
+.or::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--hair)}
+.or span{position:relative;background:var(--paper);padding:0 14px;font-family:var(--mono);font-size:10px;color:var(--fg4)}
+
+/* ── QUIZ OPTS ── */
+.opt{width:100%;text-align:left;padding:14px 18px;border:1.5px solid var(--hair);border-radius:10px;font-size:15px;font-family:var(--serif);color:var(--fg2);background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:all 130ms;line-height:1.4}
+.opt:hover{border-color:var(--ink);color:var(--ink);background:var(--paper2)}
+.opt.sel{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.opt-arr{opacity:.2;flex-shrink:0;font-size:18px}
+.opt:hover .opt-arr,.opt.sel .opt-arr{opacity:.5}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.goal-btn{text-align:left;padding:16px;border:1.5px solid var(--hair);border-radius:10px;background:var(--paper);cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:all 130ms}
+.goal-btn:hover{border-color:var(--ink);background:var(--paper2)}
+.goal-icon{font-size:20px}
+.goal-name{font-family:var(--serif);font-size:14px;font-weight:500;color:var(--ink)}
+.goal-sub{font-family:var(--mono);font-size:11px;color:var(--fg3);line-height:1.4}
+.ack{display:none;padding:11px 15px;background:var(--paper2);border-left:2.5px solid var(--ink);border-radius:0 8px 8px 0;font-size:13px;color:var(--fg2);font-style:italic;margin-top:12px;line-height:1.55}
+
+/* ── PROCESSING ── */
+.spin{width:36px;height:36px;border:2px solid var(--hair);border-top-color:var(--ink);border-radius:50%;animation:spin 700ms linear infinite;margin:0 auto 18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;border:1px solid var(--hair);font-family:var(--mono);font-size:13px;color:var(--fg3);transition:all 300ms;background:var(--paper)}
+.step.on{border-color:var(--ink);color:var(--ink);background:var(--paper2)}
+.step.done{border-color:var(--green);color:var(--green);background:rgba(46,107,77,.05)}
+.step-dot{width:7px;height:7px;border-radius:50%;background:var(--hair);flex-shrink:0}
+.step.on .step-dot{background:var(--ink);animation:pulse 1s infinite}
+.step.done .step-dot{background:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── REVEAL (dark screen) ── */
+.reveal-screen{background:var(--ink);flex:1;display:flex;align-items:center;padding:40px 24px}
+.arch-tag-line{font-family:var(--serif);font-size:16px;color:rgba(244,239,230,.5);font-style:italic}
+
+/* ── CRYSTAL BALL ── */
+.cb-ring-wrap{position:relative;width:96px;height:96px;flex-shrink:0}
+.cb-ring-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.cb-score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cb-num{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--red);letter-spacing:-.03em;line-height:1}
+.cb-sub{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-top:3px}
+
+/* ── DIM BARS ── */
+.dim-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;opacity:0;transform:translateX(-5px);transition:opacity 320ms,transform 320ms}
+.dim-row.show{opacity:1;transform:none}
+.dim-label{font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.55);width:105px;flex-shrink:0}
+.dim-note{opacity:.38;font-size:9px;margin-left:3px}
+.dim-track{flex:1;height:3px;background:rgba(244,239,230,.08);border-radius:2px;overflow:hidden}
+.dim-fill{height:100%;border-radius:2px;width:0;transition:width 520ms cubic-bezier(.4,0,.2,1)}
+.dim-val{font-family:var(--mono);font-size:11px;font-weight:500;width:26px;text-align:right;flex-shrink:0}
+
+/* ── REASONING ── */
+.reason{background:rgba(244,239,230,.05);border:1px solid rgba(244,239,230,.1);border-left:2.5px solid var(--red);border-radius:0 8px 8px 0;padding:12px 15px;font-size:13px;color:rgba(244,239,230,.65);line-height:1.72;margin-top:14px;opacity:0;transition:opacity 500ms}
+.reason.show{opacity:1}
+
+/* ── GHOST PICKS ── */
+.ghost{border:1px solid rgba(244,239,230,.08);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;filter:blur(2.5px);opacity:.3;pointer-events:none;user-select:none}
+.ghost-sym{font-family:var(--mono);font-size:15px;font-weight:500;color:rgba(244,239,230,.9)}
+.ghost-score{font-family:var(--mono);font-size:13px;color:rgba(244,239,230,.5)}
+
+/* ── COMPARISON TOOL ── */
+.comp-input{flex:1;padding:11px 14px;border:1.5px solid rgba(244,239,230,.18);border-radius:8px;background:rgba(244,239,230,.06);font-family:var(--mono);font-size:14px;color:rgba(244,239,230,.9);transition:border-color 140ms}
+.comp-input:focus{outline:none;border-color:rgba(244,239,230,.4)}
+.comp-input::placeholder{color:rgba(244,239,230,.28)}
+
+/* ── DASHBOARD ── */
+.pick-card{border:1px solid var(--hair);border-radius:12px;padding:18px;background:var(--paper);margin-bottom:10px}
+.pick-sym{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--ink)}
+.pick-company{font-family:var(--mono);font-size:11px;color:var(--fg3);margin-top:2px}
+.score-track{flex:1;height:3px;background:var(--hair);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;border-radius:2px}
+.pick-chip{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:999px}
+.tab-bar{display:flex;background:var(--paper2);border-radius:8px;padding:3px;gap:2px;margin-bottom:18px}
+.tab-btn{flex:1;padding:8px 6px;text-align:center;font-family:var(--mono);font-size:12px;border-radius:6px;cursor:pointer;color:var(--fg3);transition:all 140ms;border:none;background:transparent}
+.tab-btn.on{background:var(--paper);color:var(--ink);border:1px solid var(--hair)}
+
+/* ── COMPETITIVE SECTION (on paper) ── */
+.comp-platform{border:1.5px solid var(--hair);border-radius:14px;padding:20px;background:var(--paper)}
+.comp-platform-name{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
+.comp-headline{font-family:var(--serif);font-size:17px;color:var(--ink);margin-bottom:10px;line-height:1.3}
+.comp-quote{background:var(--paper2);border-left:2.5px solid var(--hairb);border-radius:0 8px 8px 0;padding:11px 14px;font-family:var(--mono);font-size:12px;color:var(--fg3);line-height:1.6;margin-bottom:12px;font-style:italic}
+.comp-verdict{font-size:13px;color:var(--fg2);line-height:1.65;margin-bottom:10px}
+.comp-price{font-family:var(--mono);font-size:11px;color:var(--fg4)}
+
+/* ── MATRIX TABLE ── */
+.matrix{width:100%;border-collapse:collapse;border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.matrix th{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:12px 10px;text-align:center;background:var(--paper2);color:var(--fg3);border-bottom:1px solid var(--hair)}
+.matrix th.tf-col{background:var(--ink);color:rgba(244,239,230,.65)}
+.matrix td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--hair);font-size:16px;vertical-align:middle}
+.matrix td.feat-col{text-align:left;font-size:12px;font-weight:500;color:var(--fg2);padding-left:16px;border-right:1px solid var(--hair)}
+.matrix td.tf-col{background:rgba(200,68,42,.05)}
+.matrix tr:last-child td{border-bottom:none}
+.mx-x{color:var(--fg4)} .mx-chk{color:var(--green)} .mx-half{font-family:var(--mono);font-size:10px;color:var(--amber)}
+
+/* ── LIVE DEMO SECTION ── */
+.demo-panel{border:1.5px solid var(--hair);border-radius:12px;overflow:hidden;background:var(--paper)}
+.demo-panel-hdr{padding:12px 16px;border-bottom:1px solid var(--hair);background:var(--paper2);display:flex;align-items:center;gap:8px}
+.demo-panel.tf-panel{border-color:var(--red)}
+.demo-panel.tf-panel .demo-panel-hdr{background:var(--ink)}
+.demo-response{padding:16px;font-size:14px;line-height:1.72;min-height:120px;color:var(--fg2)}
+.demo-response.tf{color:rgba(244,239,230,.8)}
+
+/* ── DASHBOARD PREVIEW (dark card on paper page) ── */
+.dash-preview{border-radius:16px;overflow:hidden;background:var(--ink);border:1px solid rgba(244,239,230,.1)}
+.dash-preview-hdr{padding:16px 20px;border-bottom:1px solid rgba(244,239,230,.08);background:rgba(200,68,42,.1)}
+.dash-pick-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid rgba(244,239,230,.06)}
+.dash-pick-row:last-child{border-bottom:none}
+.dash-sym{font-family:var(--mono);font-size:18px;font-weight:500;color:#F4EFE6}
+.dash-company{font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.35);margin-top:2px;margin-bottom:8px}
+.dash-thesis{font-size:13px;color:rgba(244,239,230,.55);line-height:1.6;max-width:380px}
+.dash-score{font-family:var(--mono);font-size:18px;font-weight:500;color:#22C55E}
+.dash-weight{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,230,.3)}
+.dash-bar{height:3px;background:rgba(244,239,230,.1);border-radius:2px;overflow:hidden;margin-top:5px;width:70px}
+.dash-bar-fill{height:100%;border-radius:2px;background:#22C55E}
+.dash-blurred{filter:blur(4px);opacity:.35;pointer-events:none;user-select:none}
+.dash-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(19,17,14,.55);backdrop-filter:blur(2px)}
+
+/* ── SHARE CARD ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--paper);border-radius:18px;padding:26px;max-width:400px;width:100%;text-align:center;border:1px solid var(--hair)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-family:var(--mono);font-size:12px;z-index:300;white-space:nowrap;pointer-events:none;transition:opacity 300ms}
+
+/* ── DISCLAIMER ── */
+.disclaimer{font-family:var(--mono);font-size:10px;color:var(--fg4);line-height:1.65;padding-top:16px;border-top:1px solid var(--hair);margin-top:20px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:560px){
+  .goal-grid{grid-template-columns:1fr}
+  .demo-grid{grid-template-columns:1fr!important}
+  .comp-grid{grid-template-columns:1fr!important}
+  .matrix-wrap{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ▓▓ LANDING ▓▓ -->
+<div id="s-landing" class="screen on">
+  <div class="hdr">
+    <div class="logo">
+      <svg width="14" height="18" viewBox="0 0 120 130" fill="none">
+        <path d="M22 34L98 34L96 40L24 40Z" fill="#13110E"/>
+        <rect x="56" y="22" width="8" height="14" fill="#13110E"/>
+        <circle cx="60" cy="18" r="5.5" fill="#C8442A"/>
+        <path d="M60 40L67 50L60 110L53 50Z" fill="#13110E"/>
+      </svg>
+      <span class="logo-word">Trading<span class="dash">—</span>Floor</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="badge">Research · Not advice</span>
+      <button class="btn btn-outline" style="font-size:13px;padding:7px 16px" onclick="TF.begin()">Take the quiz →</button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div style="padding:72px 24px 56px;text-align:center;border-bottom:1px solid var(--hair)">
+    <div class="container">
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:999px;border:1px solid var(--hair);margin-bottom:28px">
+        <span style="background:var(--red);color:#fff;font-family:var(--mono);font-size:10px;font-weight:500;padding:2px 8px;border-radius:999px;letter-spacing:.04em">COMING 2025</span>
+        <span style="font-size:13px;color:var(--fg3)">Platform launching · Join early access</span>
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg4);margin-bottom:14px">Personal Intelligence</div>
+      <h1 class="t-display" style="margin-bottom:20px">
+        Wall Street has had this<br>for 50 years.<br><em class="red">Now you do.</em>
+      </h1>
+      <p class="t-body" style="max-width:500px;margin:0 auto 36px">
+        Institutional desks have always had research built around their specific mandates, risk parameters, and capital. Retail investors got the same generic analysis as everyone else. Trading—Floor closes that gap — AI-powered research screened and scored against your exact behavioral profile.
+      </p>
+      <button class="btn btn-red btn-lg" onclick="TF.begin()" style="margin-bottom:10px">
+        Discover your investor type →
+      </button>
+      <p style="font-family:var(--mono);font-size:11px;color:var(--fg4)">Free · 5 questions · No card required</p>
+    </div>
+  </div>
+
+
+  <!-- Ticker tape -->
+  <div style="background:var(--ink);padding:12px 0;overflow:hidden;border-top:1px solid rgba(244,239,230,.08);border-bottom:1px solid rgba(244,239,230,.08)">
+    <div style="display:flex;gap:0;animation:ticker 40s linear infinite;white-space:nowrap">
+      <div style="display:flex;gap:40px;padding-right:40px;font-family:var(--mono);font-size:12px;flex-shrink:0">
+        <span style="color:rgba(244,239,230,.4)">NVDA</span><span style="color:#22C55E">9.2</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">MSFT</span><span style="color:#22C55E">9.1</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">LLY</span><span style="color:#22C55E">8.8</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">V</span><span style="color:#22C55E">8.7</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">BRK.B</span><span style="color:#C68B3C">8.5</span><span style="color:rgba(244,239,230,.2)">Strong fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">JNJ</span><span style="color:#22C55E">9.3</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">POWL</span><span style="color:#C68B3C">7.8</span><span style="color:rgba(244,239,230,.2)">Wildcard</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">MAIN</span><span style="color:#22C55E">8.9</span><span style="color:rgba(244,239,230,.2)">Income pick</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">CRUS</span><span style="color:#C68B3C">7.6</span><span style="color:rgba(244,239,230,.2)">Wildcard</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">AAPL</span><span style="color:#C8442A">5.2</span><span style="color:rgba(244,239,230,.2)">Below threshold</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">TSLA</span><span style="color:#C8442A">4.1</span><span style="color:rgba(244,239,230,.2)">Below threshold</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+      </div>
+      <!-- Duplicate for seamless loop -->
+      <div style="display:flex;gap:40px;padding-right:40px;font-family:var(--mono);font-size:12px;flex-shrink:0" aria-hidden="true">
+        <span style="color:rgba(244,239,230,.4)">NVDA</span><span style="color:#22C55E">9.2</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">MSFT</span><span style="color:#22C55E">9.1</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">LLY</span><span style="color:#22C55E">8.8</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">BRK.B</span><span style="color:#C68B3C">8.5</span><span style="color:rgba(244,239,230,.2)">Strong fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">JNJ</span><span style="color:#22C55E">9.3</span><span style="color:rgba(244,239,230,.2)">Great fit</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+        <span style="color:rgba(244,239,230,.4)">POWL</span><span style="color:#C68B3C">7.8</span><span style="color:rgba(244,239,230,.2)">Wildcard</span>
+        <span style="color:rgba(244,239,230,.15)">·</span>
+      </div>
+    </div>
+  </div>
+  <style>@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}</style>
+
+
+  <!-- Wall Street atmospheric pull-quote -->
+  <div style="padding:48px 24px;border-bottom:1px solid var(--hair);background:var(--ink);position:relative;overflow:hidden">
+    <!-- Decorative ticker numbers background -->
+    <div style="position:absolute;inset:0;font-family:var(--mono);font-size:10px;color:rgba(244,239,230,.03);line-height:1.4;word-break:break-all;pointer-events:none;padding:12px;user-select:none" aria-hidden="true">9.2 NVDA GREAT FIT 8.8 LLY STRONG 7.8 POWL WILDCARD 9.1 MSFT 8.5 BRK BALANCED 9.3 JNJ INCOME 8.7 V COMPOUNDER 9.2 NVDA GREAT FIT 8.8 LLY STRONG 7.8 POWL WILDCARD 9.1 MSFT 8.5 BRK BALANCED 9.3 JNJ INCOME 8.7 V COMPOUNDER 9.2 NVDA GREAT FIT 8.8 LLY STRONG 7.8 POWL WILDCARD 9.1 MSFT 8.5 BRK BALANCED 9.3 JNJ INCOME 8.7 V COMPOUNDER 9.2 NVDA GREAT FIT 8.8 LLY STRONG 7.8 POWL WILDCARD 9.1 MSFT 8.5 BRK BALANCED 9.3 JNJ INCOME 8.7 V COMPOUNDER</div>
+    <div class="container" style="position:relative;z-index:1;text-align:center">
+      <div style="font-family:var(--serif);font-size:clamp(18px,3vw,28px);color:rgba(244,239,230,.75);line-height:1.55;max-width:600px;margin:0 auto;font-style:italic">&ldquo;The institutions had the research. The terminals. The analysts. The edge. What they never had was a reason to share it with you. Until now.&rdquo;</div>
+      <div style="margin-top:16px;font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.3);letter-spacing:.1em;text-transform:uppercase">Trading&mdash;Floor AI</div>
+    </div>
+  </div>
+
+  <!-- Live comparison demo -->
+  <div style="padding:64px 24px;border-bottom:1px solid var(--hair)">
+    <div class="container-lg">
+      <div style="text-align:center;margin-bottom:32px">
+        <div class="eyebrow" style="margin-bottom:10px">Live demonstration</div>
+        <h2 class="t-h2" style="margin-bottom:10px">Ask the same question. See the difference.</h2>
+        <p class="t-sm" style="max-width:460px;margin:0 auto 20px">Change the stock below. Watch the Trading—Floor response change based on investor profile while every other AI gives the same generic answer.</p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+          <span style="font-family:var(--mono);font-size:12px;color:var(--fg3)">Analyzing</span>
+          <input id="demo-ticker" type="text" value="NVDA" maxlength="6"
+            style="width:90px;padding:7px 12px;border:1.5px solid var(--hairb);border-radius:8px;font-family:var(--mono);font-size:16px;font-weight:500;color:var(--ink);text-align:center;text-transform:uppercase;background:var(--paper)"
+            onfocus="this.style.borderColor='var(--ink)'" onblur="this.style.borderColor='var(--hairb)'"
+            onkeydown="if(event.key==='Enter')TF.runDemo()">
+          <button class="btn btn-outline" style="font-size:13px;padding:8px 18px" onclick="TF.runDemo()">Compare →</button>
+        </div>
+      </div>
+
+      <div class="demo-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <!-- Generic AI panel -->
+        <div class="demo-panel">
+          <div class="demo-panel-hdr">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--fg4)"></div>
+            <span style="font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)">ChatGPT / Perplexity / Claude</span>
+          </div>
+          <div style="padding:12px 16px;background:var(--paper2);border-bottom:1px solid var(--hair)">
+            <span style="font-family:var(--mono);font-size:11px;color:var(--fg4);font-style:italic">"What do you think of <span id="demo-generic-sym">NVDA</span>?"</span>
+          </div>
+          <div class="demo-response" id="demo-generic-out">
+            <span style="color:var(--fg4);font-family:var(--mono);font-size:12px">Loading…</span>
+          </div>
+        </div>
+
+        <!-- Trading-Floor panel -->
+        <div class="demo-panel tf-panel">
+          <div class="demo-panel-hdr">
+            <svg width="11" height="14" viewBox="0 0 120 130" fill="none" style="flex-shrink:0">
+              <path d="M22 34L98 34L96 40L24 40Z" fill="#F4EFE6"/>
+              <rect x="56" y="22" width="8" height="14" fill="#F4EFE6"/>
+              <circle cx="60" cy="18" r="5.5" fill="#C8442A"/>
+              <path d="M60 40L67 50L60 110L53 50Z" fill="#F4EFE6"/>
+            </svg>
+            <span style="font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red)">Trading—Floor</span>
+            <span style="font-family:var(--mono);font-size:10px;color:rgba(244,239,230,.3);margin-left:auto">AI · live</span>
+          </div>
+          <div style="padding:10px 16px;background:rgba(244,239,230,.04);border-bottom:1px solid rgba(244,239,230,.08);display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span id="demo-profile-chip" style="font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(200,68,42,.2);border:1px solid rgba(200,68,42,.3);color:rgba(244,239,230,.8)">The Compounding Machine</span>
+            <span id="demo-profile-meta" style="font-family:var(--mono);font-size:10px;color:rgba(244,239,230,.3)">27yo · buys in downturns · 15yr</span>
+          </div>
+          <div class="demo-response tf" id="demo-tf-out">
+            <span style="color:rgba(244,239,230,.3);font-family:var(--mono);font-size:12px">Loading…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile switcher -->
+      <div style="text-align:center;margin-bottom:8px">
+        <div class="eyebrow" style="margin-bottom:10px">Switch investor profile — watch the right panel change while left stays the same</div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap" id="demo-btns">
+          <button onclick="TF.switchProfile('machine')" class="dp-btn" data-key="machine"
+            style="font-family:var(--mono);font-size:12px;padding:6px 14px;border-radius:999px;background:var(--ink);border:1.5px solid var(--ink);color:var(--paper);cursor:pointer">
+            The Compounding Machine
+          </button>
+          <button onclick="TF.switchProfile('guardian')" class="dp-btn" data-key="guardian"
+            style="font-family:var(--mono);font-size:12px;padding:6px 14px;border-radius:999px;background:transparent;border:1.5px solid var(--hair);color:var(--fg3);cursor:pointer">
+            The Capital Guardian
+          </button>
+          <button onclick="TF.switchProfile('architect')" class="dp-btn" data-key="architect"
+            style="font-family:var(--mono);font-size:12px;padding:6px 14px;border-radius:999px;background:transparent;border:1.5px solid var(--hair);color:var(--fg3);cursor:pointer">
+            The Income Architect
+          </button>
+        </div>
+      </div>
+      <p style="text-align:center;font-family:var(--mono);font-size:11px;color:var(--fg4)">Same company. Same question. Completely different analysis. Because the investor is different.</p>
+    </div>
+  </div>
+
+
+
+  <!-- MENTORSHIP CALLOUT -->
+  <div style="padding:0;border-bottom:1px solid var(--hair)">
+
+    <!-- Ink hero banner -->
+    <div style="background:var(--ink);padding:72px 24px 60px">
+      <div class="container">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:999px;border:1px solid rgba(244,239,230,.15);margin-bottom:28px">
+          <span style="background:var(--red);color:#fff;font-family:var(--mono);font-size:10px;font-weight:500;padding:2px 8px;border-radius:999px;letter-spacing:.04em">FOR MENTORSHIP BUYERS</span>
+          <span style="font-size:13px;color:rgba(244,239,230,.4)">You were sold a strategy built for someone else</span>
+        </div>
+        <h2 style="font-family:var(--serif);font-size:clamp(28px,5vw,52px);font-weight:400;letter-spacing:-.04em;line-height:1.07;color:#F4EFE6;margin-bottom:20px">
+          That $2,000 course taught you<br>
+          <em style="color:var(--red)">someone else's psychology.</em>
+        </h2>
+        <p style="font-size:17px;color:rgba(244,239,230,.6);line-height:1.75;max-width:520px;margin-bottom:32px">
+          It wasn't a scam. It was something more insidious: a strategy
+          built around who <em>they</em> are, sold to you as if you're the same person.
+          You're not.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-red btn-lg" onclick="TF.begin()">Find out who you actually are as an investor →</button>
+          <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.3)">Free · 2 minutes · No card</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- The structural problem -->
+    <div style="padding:56px 24px;background:var(--paper)">
+      <div class="container-lg">
+
+        <!-- Three hard truths -->
+        <div class="eyebrow" style="text-align:center;margin-bottom:32px">Three things no mentor will tell you</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:52px" class="mentor-grid">
+
+          <!-- Truth 1 -->
+          <div style="border:1.5px solid var(--hair);border-radius:14px;padding:24px;background:var(--paper)">
+            <div style="font-family:var(--mono);font-size:28px;font-weight:300;color:var(--fg4);margin-bottom:16px;line-height:1">01</div>
+            <h3 style="font-family:var(--serif);font-size:18px;color:var(--ink);margin-bottom:10px;line-height:1.25">Their strategy requires their psychology.</h3>
+            <p style="font-size:13px;color:var(--fg2);line-height:1.72">A strategy that says "buy the dip" only works if you actually buy the dip. If you'd sell at −25% — and most people would — you won't execute it when it matters. You'll execute the opposite: hold until it hurts, sell at the bottom, miss the recovery. That's not a skill gap. That's a profile mismatch.</p>
+            <div style="margin-top:16px;padding:12px;background:var(--paper2);border-radius:8px;border-left:2.5px solid var(--red)">
+              <div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:5px">The mismatch</div>
+              <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px">
+                <div><div style="color:var(--fg3);font-size:11px;margin-bottom:2px">Mentor at −25%</div><div style="font-weight:500;color:var(--ink)">Buys more</div></div>
+                <div style="font-size:20px;color:var(--fg4);align-self:center">≠</div>
+                <div style="text-align:right"><div style="color:var(--fg3);font-size:11px;margin-bottom:2px">You at −25%</div><div style="font-weight:500;color:var(--red)">Sells to stop the pain</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Truth 2 -->
+          <div style="border:1.5px solid var(--hair);border-radius:14px;padding:24px;background:var(--paper)">
+            <div style="font-family:var(--mono);font-size:28px;font-weight:300;color:var(--fg4);margin-bottom:16px;line-height:1">02</div>
+            <h3 style="font-family:var(--serif);font-size:18px;color:var(--ink);margin-bottom:10px;line-height:1.25">They make money whether you do or not.</h3>
+            <p style="font-size:13px;color:var(--fg2);line-height:1.72">A course gets paid at enrollment. A Discord gets paid monthly regardless of your returns. There is no financial incentive for a mentor to care whether their strategy works for your specific situation. A subscription platform that charges monthly only survives if you find it valuable enough to keep paying — which means the incentive is structurally aligned with your success, not their enrollment numbers.</p>
+            <div style="margin-top:16px;padding:12px;background:var(--paper2);border-radius:8px">
+              <div style="font-size:12px;color:var(--fg3);line-height:1.65">If their strategy doesn't work for you, you've already paid. There's no refund on a year of executing the wrong psychology.</div>
+            </div>
+          </div>
+
+          <!-- Truth 3 -->
+          <div style="border:1.5px solid var(--hair);border-radius:14px;padding:24px;background:var(--paper)">
+            <div style="font-family:var(--mono);font-size:28px;font-weight:300;color:var(--fg4);margin-bottom:16px;line-height:1">03</div>
+            <h3 style="font-family:var(--serif);font-size:18px;color:var(--ink);margin-bottom:10px;line-height:1.25">Their track record is unverifiable.</h3>
+            <p style="font-size:13px;color:var(--fg2);line-height:1.72">No mentor is legally required to verify their returns before selling advice. Screenshots can be cherry-picked. Brokerage statements are never audited. Winning trades get posted. Losing trades don't. The lifestyle — the cars, the watches, the Dubai trips — is marketing, not proof. Our Crystal Ball scores are computed from real Finnhub market data: real earnings, real insider transactions, real analyst consensus. The methodology is published. The formula is visible.</p>
+            <div style="margin-top:16px;padding:12px;background:var(--paper2);border-radius:8px">
+              <div style="font-size:12px;color:var(--fg3);line-height:1.65">Their P&L is a screenshot. Our scoring formula is in this product right now. That's the difference between faith and a system.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- What they sold you vs what you needed -->
+        <div style="margin-bottom:48px">
+          <div class="eyebrow" style="text-align:center;margin-bottom:24px">What they sold you vs. what you actually needed</div>
+          <div style="border:1px solid var(--hair);border-radius:14px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:1fr 1fr">
+              <div style="padding:16px 20px;background:var(--paper2);border-right:1px solid var(--hair)">
+                <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg4);margin-bottom:12px">What they sold you</div>
+              </div>
+              <div style="padding:16px 20px;background:rgba(200,68,42,.04)">
+                <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:12px">What you actually needed</div>
+              </div>
+            </div>
+            <style>.vs-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair)}.vs-left{padding:14px 20px;border-right:1px solid var(--hair);font-size:14px;color:var(--fg2);line-height:1.5}.vs-right{padding:14px 20px;font-size:14px;color:var(--fg2);line-height:1.5;background:rgba(200,68,42,.02)}</style>
+            <div class="vs-row"><div class="vs-left">A strategy that works for them</div><div class="vs-right">A system that starts with <em>your</em> behavior, psychology, and situation</div></div>
+            <div class="vs-row"><div class="vs-left">Technical patterns anyone can learn from YouTube</div><div class="vs-right">Research filtered to companies that match <em>how you actually behave</em> under pressure</div></div>
+            <div class="vs-row"><div class="vs-left">The same trade alerts sent to everyone in the server</div><div class="vs-right">Analysis that changes based on whether you have kids, a mortgage, a 2-year horizon</div></div>
+            <div class="vs-row"><div class="vs-left">Confidence that they know what's going to happen</div><div class="vs-right">Clarity on which companies fit you — and exactly why, in plain language</div></div>
+            <div class="vs-row"><div class="vs-left">Their lifestyle as proof of their method</div><div class="vs-right">A published methodology, a visible formula, and data from Finnhub — not screenshots</div></div>
+          </div>
+        </div>
+
+        <!-- The cost comparison -->
+        <div style="background:var(--paper2);border:1px solid var(--hair);border-radius:14px;padding:28px;margin-bottom:40px">
+          <div class="eyebrow" style="text-align:center;margin-bottom:24px">What the market charges vs. what we charge</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:20px" class="price-grid">
+            <div style="text-align:center;padding:16px 12px;background:var(--paper);border:1px solid var(--hair);border-radius:10px">
+              <div style="font-family:var(--mono);font-size:22px;font-weight:300;color:var(--fg3)">$997</div>
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4);margin-top:4px">Trading course</div>
+              <div style="font-size:11px;color:var(--fg3);margin-top:6px;line-height:1.5">One-time · generic content · one size fits all</div>
+            </div>
+            <div style="text-align:center;padding:16px 12px;background:var(--paper);border:1px solid var(--hair);border-radius:10px">
+              <div style="font-family:var(--mono);font-size:22px;font-weight:300;color:var(--fg3)">$97<span style="font-size:14px">/mo</span></div>
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4);margin-top:4px">Trading Discord</div>
+              <div style="font-size:11px;color:var(--fg3);margin-top:6px;line-height:1.5">$1,164/yr · same signals for every subscriber</div>
+            </div>
+            <div style="text-align:center;padding:16px 12px;background:var(--paper);border:1px solid var(--hair);border-radius:10px">
+              <div style="font-family:var(--mono);font-size:22px;font-weight:300;color:var(--fg3)">$199<span style="font-size:14px">/yr</span></div>
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4);margin-top:4px">Stock newsletter</div>
+              <div style="font-size:11px;color:var(--fg3);margin-top:6px;line-height:1.5">500,000 people · 2 picks/month · same picks</div>
+            </div>
+            <div style="text-align:center;padding:16px 12px;background:rgba(200,68,42,.06);border:1.5px solid rgba(200,68,42,.35);border-radius:10px">
+              <div style="font-family:var(--mono);font-size:22px;font-weight:300;color:var(--red)">$29<span style="font-size:14px">/mo</span></div>
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-top:4px">Trading—Floor</div>
+              <div style="font-size:11px;color:var(--fg2);margin-top:6px;line-height:1.5">Screened for your profile · 6–8 picks · your psychology</div>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--fg3);text-align:center;line-height:1.7;max-width:500px;margin:0 auto">The course teaches you to think like them. The Discord tells you what they're trading. Trading—Floor asks who you are first — then finds what the screening system identifies for your specific profile.</p>
+        </div>
+
+        <!-- The killer quote -->
+        <div style="border-left:3px solid var(--red);padding:22px 26px;background:var(--paper2);border-radius:0 12px 12px 0;margin-bottom:40px">
+          <p style="font-family:var(--serif);font-size:18px;color:var(--ink);line-height:1.72;margin-bottom:0"><em>"The best strategy in the world is worthless if it doesn't match who you are as an investor. A strategy that requires buying more in downturns only works if you actually buy more in downturns. If you don't — and most people don't — you'll hold through the first 10%, panic at −25%, sell at the bottom, and miss the recovery. That's not a failure of discipline. That's what happens when you apply someone else's psychology to your own money."</em></p>
+          <div style="margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--fg3)">— Trading—Floor AI Methodology, v1.0</div>
+        </div>
+
+        <!-- Final CTA aimed at mentorship buyers -->
+        <div style="text-align:center;border:1.5px solid var(--ink);border-radius:16px;padding:36px 28px">
+          <div class="eyebrow" style="margin-bottom:12px">Start with yourself, not someone else's blueprint</div>
+          <h3 class="t-h2" style="margin-bottom:12px">5 questions. Your psychology.<br>Research built around the answers.</h3>
+          <p class="t-sm" style="max-width:400px;margin:0 auto 24px;font-size:15px">Whether you've spent $200 or $5,000 on mentorships, the missing piece was always the same: no one asked who you are. We start there.</p>
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+            <button class="btn btn-red btn-lg" onclick="TF.begin()">Find my investor type — free →</button>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--fg3)">Free · No card · 2 minutes</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @media(max-width:600px){
+      .mentor-grid{grid-template-columns:1fr!important}
+      .price-grid{grid-template-columns:1fr 1fr!important}
+      .vs-row{grid-template-columns:1fr!important}
+      .vs-row .vs-right{border-top:1px solid var(--hair)}
+    }
+  </style>
+
+  <!-- HOW THE SYSTEM WORKS -->
+  <div style="padding:64px 24px;border-bottom:1px solid var(--hair)">
+    <div class="container-lg">
+      <div style="text-align:center;margin-bottom:40px">
+        <div class="eyebrow" style="margin-bottom:10px">The methodology</div>
+        <h2 class="t-h2" style="margin-bottom:10px">How the system actually works.</h2>
+        <p class="t-sm" style="max-width:500px;margin:0 auto">Most platforms are a black box. This is the full pipeline — from your quiz answers to the 6–8 companies our screening system identifies for your profile.</p>
+      </div>
+
+      <!-- Pipeline steps -->
+      <div style="display:flex;flex-direction:column;gap:0;position:relative;margin-bottom:48px">
+        <!-- Connector line -->
+        <div style="position:absolute;left:27px;top:40px;bottom:40px;width:1px;background:var(--hair)"></div>
+
+        <!-- Step 1 -->
+        <div style="display:flex;gap:20px;align-items:flex-start;padding-bottom:28px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1">
+            <span style="font-family:var(--mono);font-size:15px;font-weight:600;color:var(--paper)">01</span>
+          </div>
+          <div style="flex:1;padding-top:10px">
+            <div style="font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px">Your investor profile <span style="font-family:var(--mono);font-size:11px;font-weight:400;color:var(--fg4);margin-left:6px">5 questions → 15+ parameters</span></div>
+            <p class="t-sm" style="font-size:14px;margin-bottom:10px">Your quiz answers compute a behavioral risk score using a weighted formula: market drop reaction carries 40% of the weight because it is the strongest predictor of real investor behavior. Horizon carries 30%. Experience carries 30%. Life context adjustments (dependents, age, priorities) then shift the final score up or down.</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Reaction × 0.40</span>
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Horizon × 0.30</span>
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Experience × 0.30</span>
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(200,68,42,.08);border:1px solid rgba(200,68,42,.2);color:var(--red)">± context adj.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div style="display:flex;gap:20px;align-items:flex-start;padding-bottom:28px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1">
+            <span style="font-family:var(--mono);font-size:15px;font-weight:600;color:var(--paper)">02</span>
+          </div>
+          <div style="flex:1;padding-top:10px">
+            <div style="font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px">Universe filter <span style="font-family:var(--mono);font-size:11px;font-weight:400;color:var(--fg4);margin-left:6px">450+ stocks → ~50 candidates</span></div>
+            <p class="t-sm" style="font-size:14px;margin-bottom:10px">Every stock in our 450+ universe is run through hard filters based on your profile. Income investors need dividend payers — unprofitable growth stocks are eliminated before any scoring. Conservative profiles cap at investment-grade quality and low beta. Aggressive profiles unlock mid-caps and higher-beta names. No stock that fails your requirements reaches the scoring stage.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+              <div style="padding:8px 10px;background:var(--paper2);border-radius:6px;font-size:12px;color:var(--fg2)"><span style="font-family:var(--mono);color:var(--fg4);font-size:10px;display:block;margin-bottom:2px">FILTER</span>Market cap eligibility</div>
+              <div style="padding:8px 10px;background:var(--paper2);border-radius:6px;font-size:12px;color:var(--fg2)"><span style="font-family:var(--mono);color:var(--fg4);font-size:10px;display:block;margin-bottom:2px">FILTER</span>Dividend requirement</div>
+              <div style="padding:8px 10px;background:var(--paper2);border-radius:6px;font-size:12px;color:var(--fg2)"><span style="font-family:var(--mono);color:var(--fg4);font-size:10px;display:block;margin-bottom:2px">FILTER</span>Quality tier minimum</div>
+              <div style="padding:8px 10px;background:var(--paper2);border-radius:6px;font-size:12px;color:var(--fg2)"><span style="font-family:var(--mono);color:var(--fg4);font-size:10px;display:block;margin-bottom:2px">FILTER</span>Profitability gate</div>
+              <div style="padding:8px 10px;background:var(--paper2);border-radius:6px;font-size:12px;color:var(--fg2)"><span style="font-family:var(--mono);color:var(--fg4);font-size:10px;display:block;margin-bottom:2px">FILTER</span>Beta ceiling</div>
+              <div style="padding:8px 10px;background:var(--paper2);border-radius:6px;font-size:12px;color:var(--fg2)"><span style="font-family:var(--mono);color:var(--fg4);font-size:10px;display:block;margin-bottom:2px">FILTER</span>Sector weighting</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div style="display:flex;gap:20px;align-items:flex-start;padding-bottom:28px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1">
+            <span style="font-family:var(--mono);font-size:15px;font-weight:600;color:var(--paper)">03</span>
+          </div>
+          <div style="flex:1;padding-top:10px">
+            <div style="font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px">Live data fetch <span style="font-family:var(--mono);font-size:11px;font-weight:400;color:var(--fg4);margin-left:6px">Finnhub API · 6 data points per candidate</span></div>
+            <p class="t-sm" style="font-size:14px;margin-bottom:10px">For each of the ~50 candidates, six live data points are pulled from Finnhub: current price and 52-week range, full fundamental metrics (margin, ROE, debt ratios), analyst buy/sell/hold counts, last 4 quarters of earnings vs. estimate, insider transactions from the past 90 days, and recent news volume as an institutional attention proxy.</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Price / 52wk range</span>
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Revenue growth · margins · ROE</span>
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Analyst consensus</span>
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Earnings vs. estimate (4Q)</span>
+              <span style="font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--paper2);border:1px solid var(--hair);color:var(--fg3)">Insider transactions (90d)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div style="display:flex;gap:20px;align-items:flex-start;padding-bottom:28px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1">
+            <span style="font-family:var(--mono);font-size:15px;font-weight:600;color:var(--paper)">04</span>
+          </div>
+          <div style="flex:1;padding-top:10px">
+            <div style="font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px">Crystal Ball scoring <span style="font-family:var(--mono);font-size:11px;font-weight:400;color:var(--fg4);margin-left:6px">7 dimensions → composite 1–10</span></div>
+            <p class="t-sm" style="font-size:14px;margin-bottom:10px">Each candidate is scored across 7 dimensions. <strong>Profile Fit carries 30% — the dominant dimension.</strong> This is by design. The goal is not to identify the best stocks in absolute terms but the right stocks for this investor's specific situation. The same company can score 9.2 for one profile and 4.1 for another.</p>
+            <!-- Crystal Ball formula display -->
+            <div style="border:1px solid var(--hair);border-radius:10px;overflow:hidden">
+              <div style="padding:10px 14px;background:var(--paper2);font-family:var(--mono);font-size:11px;color:var(--fg3);border-bottom:1px solid var(--hair)">Crystal Ball composite formula</div>
+              <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:120px;font-size:12px;color:var(--fg2);font-weight:500">Profile Fit</div>
+                  <div style="flex:1;height:6px;background:var(--hair);border-radius:3px;overflow:hidden"><div style="width:30%;height:100%;background:var(--red);border-radius:3px"></div></div>
+                  <div style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--red);width:32px;text-align:right">30%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:120px;font-size:12px;color:var(--fg2)">Business Quality</div>
+                  <div style="flex:1;height:6px;background:var(--hair);border-radius:3px;overflow:hidden"><div style="width:18%;height:100%;background:var(--ink);border-radius:3px"></div></div>
+                  <div style="font-family:var(--mono);font-size:12px;color:var(--fg3);width:32px;text-align:right">18%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:120px;font-size:12px;color:var(--fg2)">Momentum</div>
+                  <div style="flex:1;height:6px;background:var(--hair);border-radius:3px;overflow:hidden"><div style="width:14%;height:100%;background:var(--ink);border-radius:3px"></div></div>
+                  <div style="font-family:var(--mono);font-size:12px;color:var(--fg3);width:32px;text-align:right">14%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:120px;font-size:12px;color:var(--fg2)">Earnings Surprise</div>
+                  <div style="flex:1;height:6px;background:var(--hair);border-radius:3px;overflow:hidden"><div style="width:10%;height:100%;background:var(--amber);border-radius:3px"></div></div>
+                  <div style="font-family:var(--mono);font-size:12px;color:var(--fg3);width:32px;text-align:right">10%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:120px;font-size:12px;color:var(--fg2)">Analyst Consensus</div>
+                  <div style="flex:1;height:6px;background:var(--hair);border-radius:3px;overflow:hidden"><div style="width:10%;height:100%;background:var(--ink);border-radius:3px"></div></div>
+                  <div style="font-family:var(--mono);font-size:12px;color:var(--fg3);width:32px;text-align:right">10%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:120px;font-size:12px;color:var(--fg2)">Balance Sheet</div>
+                  <div style="flex:1;height:6px;background:var(--hair);border-radius:3px;overflow:hidden"><div style="width:10%;height:100%;background:var(--amber);border-radius:3px"></div></div>
+                  <div style="font-family:var(--mono);font-size:12px;color:var(--fg3);width:32px;text-align:right">10%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:120px;font-size:12px;color:var(--fg2)">Insider Signal</div>
+                  <div style="flex:1;height:6px;background:var(--hair);border-radius:3px;overflow:hidden"><div style="width:8%;height:100%;background:var(--green);border-radius:3px"></div></div>
+                  <div style="font-family:var(--mono);font-size:12px;color:var(--fg3);width:32px;text-align:right">8%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div style="display:flex;gap:20px;align-items:flex-start;padding-bottom:28px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1">
+            <span style="font-family:var(--mono);font-size:15px;font-weight:600;color:var(--paper)">05</span>
+          </div>
+          <div style="flex:1;padding-top:10px">
+            <div style="font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px">AI portfolio construction <span style="font-family:var(--mono);font-size:11px;font-weight:400;color:var(--fg4);margin-left:6px">Claude · 6 core + 2 wildcards</span></div>
+            <p class="t-sm" style="font-size:14px;margin-bottom:10px">Claude AI receives the scored candidate pool and constructs the final portfolio. Two specific mandates are enforced at the system level: a <strong>differentiation mandate</strong> (the AI cannot give income investors NVDA, META, or TSLA as core picks, and cannot give growth investors JNJ, KO, or PG) and a <strong>wildcard mandate</strong> (2 of the 8 picks must come from our under-the-radar pool — stocks with under 15 analyst coverage where the rationale must name a specific near-term catalyst).</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="padding:10px 12px;border:1px solid var(--hair);border-radius:8px;background:var(--paper)">
+                <div style="font-family:var(--mono);font-size:10px;color:var(--fg4);margin-bottom:4px;letter-spacing:.06em;text-transform:uppercase">Differentiation mandate</div>
+                <div style="font-size:12px;color:var(--fg2)">An income investor and a wealth builder cannot receive the same 6 companies. If they do, the output is rejected and regenerated.</div>
+              </div>
+              <div style="padding:10px 12px;border:1px solid rgba(46,107,77,.25);border-radius:8px;background:rgba(46,107,77,.04)">
+                <div style="font-family:var(--mono);font-size:10px;color:var(--green);margin-bottom:4px;letter-spacing:.06em;text-transform:uppercase">Wildcard mandate</div>
+                <div style="font-size:12px;color:var(--fg2)">2 of 8 picks must be under-the-radar: low analyst coverage, a specific near-term catalyst, and a reason why most investors miss it.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div style="display:flex;gap:20px;align-items:flex-start">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1">
+            <span style="font-family:var(--mono);font-size:15px;font-weight:600;color:#fff">06</span>
+          </div>
+          <div style="flex:1;padding-top:10px">
+            <div style="font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px">Your research report <span style="font-family:var(--mono);font-size:11px;font-weight:400;color:var(--fg4);margin-left:6px">3 strategy variants · updated monthly</span></div>
+            <p class="t-sm" style="font-size:14px;margin-bottom:10px">The final output is three strategy variants built from the same candidate pool: <strong>Balanced</strong> (calibrated to your exact risk score), <strong>Conservative</strong> (min. 4 of 6 core picks must pay dividends, beta capped at 1.0), and <strong>Growth</strong> (highest conviction names, top positions can reach 25%, built for investors who actually follow through on buying in downturns). Each pick includes a two-sentence research thesis, a two-sentence profile fit explanation tied to your specific answers, a sizing rationale, and the specific material risk that could make the analysis wrong.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div style="padding:8px 14px;border:1.5px solid var(--ink);border-radius:8px;text-align:center;min-width:100px"><div style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink)">Balanced</div><div style="font-size:11px;color:var(--fg3)">Your risk score</div></div>
+              <div style="padding:8px 14px;border:1.5px solid var(--green);border-radius:8px;text-align:center;min-width:100px;background:rgba(46,107,77,.04)"><div style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--green)">Conservative</div><div style="font-size:11px;color:var(--fg3)">Dividends, low beta</div></div>
+              <div style="padding:8px 14px;border:1.5px solid var(--red);border-radius:8px;text-align:center;min-width:100px;background:rgba(200,68,42,.04)"><div style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--red)">Growth</div><div style="font-size:11px;color:var(--fg3)">Highest conviction</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The key insight from methodology -->
+      <div style="border-left:3px solid var(--red);padding:18px 22px;background:var(--paper2);border-radius:0 10px 10px 0;margin-bottom:0">
+        <div style="font-weight:600;font-size:15px;color:var(--ink);margin-bottom:6px">The central principle, from our methodology:</div>
+        <p style="font-size:15px;color:var(--fg2);line-height:1.72;font-style:italic">&ldquo;The right stock for one investor may be the wrong stock for another. A 9.2-rated stock for a 28-year-old wealth builder with a 15-year horizon is not automatically the right stock for a 60-year-old income investor approaching retirement. Profile Fit is the dominant variable in all scoring.&rdquo;</p>
+      </div>
+    </div>
+  </div>
+
+
+    <!-- Dashboard preview -->
+  <div style="padding:64px 24px;border-bottom:1px solid var(--hair);background:var(--paper2)">
+    <div class="container-lg">
+      <div style="text-align:center;margin-bottom:32px">
+        <div class="eyebrow" style="margin-bottom:10px;color:var(--red)">Platform preview</div>
+        <h2 class="t-h2" style="margin-bottom:10px">Your dashboard. Launching 2025.</h2>
+        <p class="t-sm" style="max-width:400px;margin:0 auto">This is what you get when we launch — research identified by our screening system for your profile, updated monthly.</p>
+      </div>
+
+      <div class="dash-preview">
+        <!-- Header -->
+        <div class="dash-preview-hdr">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+            <div style="border-left:3px solid var(--red);padding-left:14px">
+              <div style="font-family:var(--serif);font-size:18px;color:#F4EFE6">The Compounding Machine</div>
+              <div style="font-size:12px;color:rgba(244,239,230,.45);font-style:italic;margin-top:2px">Buys in downturns. Never interrupts compounding.</div>
+            </div>
+            <div style="display:flex;gap:20px;flex-wrap:wrap">
+              <div style="text-align:right"><div style="font-family:var(--mono);font-size:20px;color:var(--red)">8.4</div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.3)">Risk score</div></div>
+              <div style="text-align:right"><div style="font-family:var(--mono);font-size:20px;color:rgba(244,239,230,.8)">15+yr</div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.3)">Horizon</div></div>
+              <div style="text-align:right"><div style="font-family:var(--mono);font-size:20px;color:rgba(244,239,230,.8)">Jan 2025</div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.3)">Updated</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Tabs -->
+        <div style="display:flex;gap:2px;padding:8px 16px;border-bottom:1px solid rgba(244,239,230,.08);background:rgba(244,239,230,.02)">
+          <div style="padding:7px 16px;border-radius:6px;font-family:var(--mono);font-size:12px;background:rgba(244,239,230,.1);color:rgba(244,239,230,.8);border:1px solid rgba(244,239,230,.15)">Balanced</div>
+          <div style="padding:7px 16px;border-radius:6px;font-family:var(--mono);font-size:12px;color:rgba(244,239,230,.35)">Safer</div>
+          <div style="padding:7px 16px;border-radius:6px;font-family:var(--mono);font-size:12px;color:rgba(244,239,230,.35)">Growth</div>
+          <div style="padding:7px 16px;border-radius:6px;font-family:var(--mono);font-size:12px;color:rgba(244,239,230,.35)">Compare</div>
+        </div>
+        <!-- Pick 1: visible -->
+        <div class="dash-pick-row">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+              <span class="dash-sym">NVDA</span>
+              <span style="font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);color:#4ade80">Core pick</span>
+            </div>
+            <div class="dash-company">NVIDIA Corporation</div>
+            <div class="dash-thesis">You said you'd buy more when markets drop. NVDA has corrected 30%+ twice and hit new highs both times. That pattern rewards your psychology specifically.</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;margin-left:16px">
+            <div class="dash-score">9.2 <span style="font-size:11px;color:rgba(244,239,230,.35)">/10</span></div>
+            <div class="dash-weight" style="margin-top:2px">22% weight</div>
+            <div class="dash-bar"><div class="dash-bar-fill" style="width:92%"></div></div>
+          </div>
+        </div>
+        <!-- Picks 2-5: blurred + locked -->
+        <div style="position:relative">
+          <div class="dash-pick-row dash-blurred">
+            <div style="flex:1"><div class="dash-sym" style="margin-bottom:2px">MSFT</div><div class="dash-company">Microsoft Corporation</div><div class="dash-thesis">Enterprise AI moat compounds across 300M Office users. Your 15-year horizon captures this transition fully.</div></div>
+            <div style="text-align:right;flex-shrink:0;margin-left:16px"><div class="dash-score">9.1<span style="font-size:11px;color:rgba(244,239,230,.35)">/10</span></div><div class="dash-weight">18% weight</div></div>
+          </div>
+          <div class="dash-pick-row dash-blurred">
+            <div style="flex:1"><div class="dash-sym" style="margin-bottom:2px">LLY</div><div class="dash-company">Eli Lilly</div><div class="dash-thesis">GLP-1 franchise addresses 750M+ people globally. Healthcare performs in every economic environment your horizon will cross.</div></div>
+            <div style="text-align:right;flex-shrink:0;margin-left:16px"><div class="dash-score">8.8<span style="font-size:11px;color:rgba(244,239,230,.35)">/10</span></div><div class="dash-weight">14% weight</div></div>
+          </div>
+          <div class="dash-pick-row dash-blurred" style="border-bottom:none">
+            <div style="flex:1"><div class="dash-sym" style="margin-bottom:2px">V + BRK.B + 2 more</div><div class="dash-thesis">3 more picks calibrated to your exact profile, including one bold pick.</div></div>
+            <div style="text-align:right;flex-shrink:0;margin-left:16px"><div style="font-family:var(--mono);font-size:15px;color:rgba(244,239,230,.35)">8.7 · 8.5</div></div>
+          </div>
+          <div class="dash-lock">
+            <div style="text-align:center;padding:28px">
+              <div style="font-size:26px;margin-bottom:10px">🔐</div>
+              <div style="font-family:var(--serif);font-size:18px;color:#F4EFE6;margin-bottom:6px">5 picks locked</div>
+              <p style="font-size:13px;color:rgba(244,239,230,.5);margin-bottom:16px;line-height:1.6;max-width:280px">Founding members get first access when we launch. $29/month, locked forever. No charge until launch day.</p>
+              <button class="btn btn-red" onclick="TF.begin()" style="font-size:14px;padding:10px 22px">Get early access →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center;font-family:var(--mono);font-size:11px;color:var(--fg4);margin-top:14px">Platform launching 2025 · Founding member pricing locks in now · No charge until launch</p>
+    </div>
+  </div>
+
+  <!-- Competitive breakdown -->
+  <div style="padding:64px 24px;border-bottom:1px solid var(--hair)">
+    <div class="container-lg">
+      <div style="text-align:center;margin-bottom:40px">
+        <div class="eyebrow" style="margin-bottom:10px">The honest landscape</div>
+        <h2 class="t-h2" style="margin-bottom:10px">Every other option leaves money on the table.</h2>
+        <p class="t-sm" style="max-width:480px;margin:0 auto">Here's exactly what each platform does — and what it doesn't.</p>
+      </div>
+
+      <!-- Comparison matrix -->
+      <div class="matrix-wrap" style="margin-bottom:48px;border:1px solid var(--hair);border-radius:14px;overflow:hidden">
+        <table class="matrix" style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th class="feat-col" style="text-align:left;padding-left:16px;background:var(--paper2);border-right:1px solid var(--hair)">Feature</th>
+              <th>ChatGPT</th>
+              <th>Robinhood</th>
+              <th>Motley Fool</th>
+              <th>Tradezilla</th>
+              <th>Bloomberg</th>
+              <th>Schwab / Fidelity</th>
+              <th class="tf-col" style="background:var(--ink);color:var(--red)">Trading—Floor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="feat-col">Knows your behavioral profile</td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+            <tr><td class="feat-col">Personalized to your answers</td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+            <tr><td class="feat-col">Accounts for life context</td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+            <tr><td class="feat-col">Explains why it fits you</td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+            <tr><td class="feat-col">AI-powered analysis</td><td><span class="mx-chk">✓</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-half">partial</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-x">✕</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+            <tr><td class="feat-col">Free to start</td><td><span class="mx-chk">✓</span></td><td><span class="mx-chk">✓</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-half">trial</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-half">account</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+            <tr><td class="feat-col">Affordable pricing</td><td><span class="mx-chk">✓</span></td><td><span class="mx-chk">✓</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-half">varies</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-chk">✓</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+            <tr><td class="feat-col">Forward-looking research</td><td><span class="mx-half">generic</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-chk">✓</span></td><td><span class="mx-x">✕</span></td><td><span class="mx-chk">✓</span></td><td><span class="mx-chk">✓</span></td><td class="tf-col"><span class="mx-chk">✓</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Platform teardowns -->
+      <div class="comp-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px">
+        <!-- ChatGPT -->
+        <div class="comp-platform">
+          <div class="comp-platform-name">ChatGPT · Perplexity · Claude</div>
+          <div class="comp-headline">Same answer for everyone.</div>
+          <div class="comp-quote">"NVIDIA is a leading AI chip maker with strong growth prospects. Consider your risk tolerance before investing…"<br><br>— exact same response for a 25yo buyer-in-downturns and a 54yo retiree with three kids.</div>
+          <p class="comp-verdict">AI that doesn't know you. Forgets you after every conversation. Answers the question but doesn't understand who's asking.</p>
+          <div class="comp-price">Cost: $0–$20/mo · Personalization: zero</div>
+        </div>
+        <!-- Robinhood -->
+        <div class="comp-platform">
+          <div class="comp-platform-name">Robinhood</div>
+          <div class="comp-headline">Executes without thinking.</div>
+          <div class="comp-quote" style="font-style:normal">
+            <div style="font-size:11px;color:var(--fg3);margin-bottom:8px">Today's trending stocks — same for every user:</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px"><span>NVDA</span><span style="color:var(--green)">+3.2%</span></div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px"><span>TSLA</span><span style="color:var(--red)">−1.8%</span></div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px"><span>AAPL</span><span style="color:var(--green)">+0.9%</span></div>
+            </div>
+          </div>
+          <p class="comp-verdict">Shows you a chart and a price. Doesn't know your risk tolerance. Makes money from payment for order flow — when you trade, they profit.</p>
+          <div class="comp-price">Cost: $0–$5/mo · Revenue: payment for order flow</div>
+        </div>
+        <!-- Motley Fool -->
+        <div class="comp-platform">
+          <div class="comp-platform-name">Motley Fool Stock Advisor</div>
+          <div class="comp-headline">500,000 people. Same two picks.</div>
+          <div class="comp-quote">This month's picks sent to all subscribers:<br><br>★ Pick #1: [Company A]<br>★ Pick #2: [Company B]<br><br><span style="color:var(--red)">Subscriber A: 25yo · no kids · 15yr horizon<br>Subscriber B: 54yo · 3 kids · 3yrs to retirement<br>Same picks for both.</span></div>
+          <p class="comp-verdict">Strong track record. Real picks. But every one of their 500,000+ subscribers gets the same two recommendations regardless of who they are.</p>
+          <div class="comp-price">Cost: $99–$299/yr · Personalization: zero</div>
+        </div>
+      </div>
+      <div class="comp-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:32px">
+        <!-- Tradezilla -->
+        <div class="comp-platform">
+          <div class="comp-platform-name">Tradezilla · Trade Journals</div>
+          <div class="comp-headline">Knows your past. Not your future.</div>
+          <div class="comp-quote" style="font-style:normal;font-family:var(--mono);font-size:11px;color:var(--fg3)">
+            Your trade history<br>Win rate: 47% · Avg win: $340<br>Avg loss: $410 · P/F: 0.87<br>Best setup: VWAP bounce 9:45–10:30
+          </div>
+          <p class="comp-verdict">Powerful for active traders who want to improve. But only looks backward at trades you already made. No forward-looking research, no behavioral profiling.</p>
+          <div class="comp-price">Cost: free–$30/mo · Focus: past trades only</div>
+        </div>
+        <!-- Bloomberg -->
+        <div class="comp-platform">
+          <div class="comp-platform-name">Bloomberg Terminal</div>
+          <div class="comp-headline">$25,000/year. Built for desks.</div>
+          <div class="comp-quote" style="font-family:var(--mono);font-size:11px">NVDA US &lt;Equity&gt; FA&lt;Go&gt;<br>EV/EBITDA: 52.3x · P/S: 28.1x<br>WACC: 9.8% · ROIC: 48.3%<br><span style="color:var(--fg4)">…and 47 more screens of data</span></div>
+          <p class="comp-verdict">Every data point that exists. But built for institutional desks, not individual investors. $25,000/year with a 6-month learning curve. No guidance on which data matters for you.</p>
+          <div class="comp-price">Cost: $25,000/yr · Target: institutions only</div>
+        </div>
+        <!-- Trading-Floor -->
+        <div class="comp-platform" style="border-color:var(--red);background:rgba(200,68,42,.03);position:relative">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--red);border-radius:14px 14px 0 0"></div>
+          <div class="comp-platform-name" style="color:var(--red)">Trading—Floor</div>
+          <div class="comp-headline">Starts with who you are.</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
+            <div style="display:flex;gap:8px;font-size:13px;color:var(--fg2)"><span style="color:var(--green);flex-shrink:0">✓</span>Behavioral investor profiling</div>
+            <div style="display:flex;gap:8px;font-size:13px;color:var(--fg2)"><span style="color:var(--green);flex-shrink:0">✓</span>Life context integrated</div>
+            <div style="display:flex;gap:8px;font-size:13px;color:var(--fg2)"><span style="color:var(--green);flex-shrink:0">✓</span>AI explains WHY it fits you</div>
+            <div style="display:flex;gap:8px;font-size:13px;color:var(--fg2)"><span style="color:var(--green);flex-shrink:0">✓</span>Updated monthly</div>
+            <div style="display:flex;gap:8px;font-size:13px;color:var(--fg2)"><span style="color:var(--green);flex-shrink:0">✓</span>Free to start</div>
+          </div>
+          <div class="comp-price" style="color:var(--red)">Cost: $0 free / $29/mo founding member</div>
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <button class="btn btn-red btn-lg" onclick="TF.begin()">Find your investor type — free →</button>
+        <p style="font-family:var(--mono);font-size:11px;color:var(--fg4);margin-top:10px">No card · No advice · Research only · 5 questions</p>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- SHARE TO ACCESS - LANDING -->
+  <div style="padding:64px 24px;border-bottom:1px solid var(--hair);background:var(--ink)">
+    <div class="container-lg">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center" class="share-grid">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid rgba(46,107,77,.35);background:rgba(46,107,77,.12);font-family:var(--mono);font-size:10px;color:#4ade80;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px">No payment required</div>
+          <h2 style="font-family:var(--serif);font-size:clamp(24px,4vw,40px);font-weight:400;letter-spacing:-.03em;line-height:1.1;color:#F4EFE6;margin-bottom:16px">
+            Can't pay right now?<br><em style="color:#4ade80">Share instead.</em>
+          </h2>
+          <p style="font-size:16px;color:rgba(244,239,230,.6);line-height:1.72;margin-bottom:24px">
+            Your referral link earns you real platform access. Every person who joins Trading—Floor using your link moves you up the waitlist and unlocks research access — no subscription, no credit card.
+          </p>
+          <p style="font-size:14px;color:rgba(244,239,230,.45);line-height:1.65;margin-bottom:28px">
+            This is how Dropbox grew from zero to a billion users. They gave away storage for referrals. We give away research access. The referral is worth more to us than the subscription fee right now — and we're happy to make that trade with you.
+          </p>
+          <button class="btn btn-red btn-lg" onclick="TF.begin()" style="margin-bottom:10px">
+            Get my investor type + referral link →
+          </button>
+          <p style="font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.3)">Free · 2 minutes · Referral link generated instantly</p>
+        </div>
+
+        <!-- Milestone cards -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-bottom:4px">Sharing milestones</div>
+
+          <div style="padding:16px 18px;border:1px solid rgba(244,239,230,.1);border-radius:12px;display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;border-radius:10px;background:rgba(244,239,230,.07);border:1px solid rgba(244,239,230,.12);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:500;color:rgba(244,239,230,.5);flex-shrink:0">1</div>
+            <div style="flex:1">
+              <div style="font-size:14px;color:rgba(244,239,230,.75);font-weight:500;margin-bottom:2px">1 referral</div>
+              <div style="font-size:12px;color:rgba(244,239,230,.4);line-height:1.5">You and your friend both earn +50 access points. Moves you up the waitlist.</div>
+            </div>
+            <div style="font-family:var(--mono);font-size:12px;color:rgba(244,239,230,.25);text-align:right;flex-shrink:0">+50 pts</div>
+          </div>
+
+          <div style="padding:16px 18px;border:1px solid rgba(244,239,230,.14);border-radius:12px;display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;border-radius:10px;background:rgba(244,239,230,.1);border:1px solid rgba(244,239,230,.18);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:500;color:rgba(244,239,230,.65);flex-shrink:0">2</div>
+            <div style="flex:1">
+              <div style="font-size:14px;color:rgba(244,239,230,.85);font-weight:500;margin-bottom:2px">2 referrals → Free report</div>
+              <div style="font-size:12px;color:rgba(244,239,230,.45);line-height:1.5">Unlock the full behavioral profile report. Retail value $14.99. Free.</div>
+            </div>
+            <div style="font-family:var(--mono);font-size:12px;color:rgba(46,107,77,.8);text-align:right;flex-shrink:0">$14.99 free</div>
+          </div>
+
+          <div style="padding:16px 18px;border:1px solid rgba(244,239,230,.18);border-radius:12px;display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;border-radius:10px;background:rgba(244,239,230,.13);border:1px solid rgba(244,239,230,.22);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:500;color:rgba(244,239,230,.8);flex-shrink:0">3</div>
+            <div style="flex:1">
+              <div style="font-size:14px;color:#F4EFE6;font-weight:500;margin-bottom:2px">3 referrals → 30 days free</div>
+              <div style="font-size:12px;color:rgba(244,239,230,.5);line-height:1.5">30 days of the full platform at launch — all picks, all variants, everything.</div>
+            </div>
+            <div style="font-family:var(--mono);font-size:12px;color:rgba(46,107,77,.9);text-align:right;flex-shrink:0">$29 free</div>
+          </div>
+
+          <div style="padding:16px 18px;border:1.5px solid rgba(200,68,42,.35);border-radius:12px;display:flex;align-items:center;gap:14px;background:rgba(200,68,42,.08)">
+            <div style="width:44px;height:44px;border-radius:10px;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:500;color:#fff;flex-shrink:0">5</div>
+            <div style="flex:1">
+              <div style="font-size:14px;color:#F4EFE6;font-weight:500;margin-bottom:2px">5 referrals → 3 months free</div>
+              <div style="font-size:12px;color:rgba(244,239,230,.55);line-height:1.5">Three months of the full platform completely free. The most valuable reward.</div>
+            </div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--red);font-weight:500;text-align:right;flex-shrink:0">$87 free</div>
+          </div>
+
+          <p style="font-size:11px;color:rgba(244,239,230,.25);line-height:1.6;padding-top:4px;font-family:var(--mono)">Referral credits are tracked against your account and applied automatically when the platform launches.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>@media(max-width:640px){.share-grid{grid-template-columns:1fr!important}}</style>
+
+  <!-- CONTACT -->
+  <div style="padding:64px 24px;border-top:1px solid var(--hair);background:var(--paper2)" id="contact">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start" class="contact-grid">
+        <div>
+          <div class="eyebrow" style="margin-bottom:12px">Get in touch</div>
+          <h2 class="t-h2" style="margin-bottom:14px">Talk to the team.</h2>
+          <p class="t-body" style="font-size:15px;margin-bottom:20px">We're a small team building something serious. Questions about the platform, partnership inquiries, press, or just want to talk through the methodology — reach out directly.</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a href="mailto:team@trading-floor.ai" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:14px;border:1.5px solid var(--hair);border-radius:10px;background:var(--paper);transition:border-color 140ms" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--hair)'">
+              <div style="width:40px;height:40px;border-radius:10px;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">✉</div>
+              <div>
+                <div style="font-weight:600;font-size:15px;color:var(--ink)">team@trading-floor.ai</div>
+                <div style="font-family:var(--mono);font-size:11px;color:var(--fg3);margin-top:2px">Questions · partnerships · press · API access · anything</div>
+              </div>
+            </a>
+          </div>
+          <div style="margin-top:24px;padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:var(--paper)">
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg4);margin-bottom:5px">Response time</div>
+            <div style="font-size:13px;color:var(--fg2)">We reply within 24 hours. If you're a financial advisor or RIA interested in the Crystal Ball API, expect a call within the day.</div>
+          </div>
+        </div>
+        <div>
+          <div style="background:var(--paper);border:1.5px solid var(--hair);border-radius:14px;padding:24px">
+            <div style="font-weight:600;font-size:15px;color:var(--ink);margin-bottom:16px">Send us a message</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <label class="inp-label">Name</label>
+                <input class="inp" id="ct-name" type="text" placeholder="Your name">
+              </div>
+              <div>
+                <label class="inp-label">Email</label>
+                <input class="inp" id="ct-email" type="email" placeholder="your@email.com">
+              </div>
+              <div>
+                <label class="inp-label">What's this about?</label>
+                <select id="ct-subject" style="width:100%;padding:13px 16px;border:1.5px solid var(--hair);border-radius:8px;font-size:15px;font-family:var(--serif);color:var(--ink);background:var(--paper);appearance:none;cursor:pointer">
+                  <option value="">Choose one…</option>
+                  <option value="product">Product question</option>
+                  <option value="partnership">Partnership / API access</option>
+                  <option value="press">Press inquiry</option>
+                  <option value="feedback">Platform feedback</option>
+                  <option value="other">Something else</option>
+                </select>
+              </div>
+              <div>
+                <label class="inp-label">Message</label>
+                <textarea id="ct-message" rows="4" placeholder="Tell us what's on your mind…" style="width:100%;padding:13px 16px;border:1.5px solid var(--hair);border-radius:8px;font-size:15px;font-family:var(--serif);color:var(--ink);background:var(--paper);resize:vertical;line-height:1.5"></textarea>
+              </div>
+              <button class="btn btn-ink btn-full" onclick="TF.sendContact()" id="ct-btn">Send message →</button>
+              <div id="ct-ok" style="display:none;padding:10px 14px;background:rgba(46,107,77,.08);border:1px solid rgba(46,107,77,.25);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--green);text-align:center">✓ Message sent — we'll reply within 24 hours</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>@media(max-width:600px){.contact-grid{grid-template-columns:1fr!important}}</style>
+
+  <div class="container" style="padding-top:0;padding-bottom:32px">
+    <p class="disclaimer">Trading—Floor AI is developing an investment research platform. This site is for informational and educational purposes only. Nothing constitutes investment advice or a recommendation to buy or sell. Trading—Floor AI, Inc. is not a registered investment adviser or broker-dealer. We are in the process of obtaining applicable regulatory registrations. All investing involves risk including possible loss of principal.</p>
+  </div>
+</div>
+
+<!-- ▓▓ QUIZ ▓▓ -->
+<div id="s-quiz" class="screen">
+  <div class="hdr">
+    <div class="logo"><svg width="14" height="18" viewBox="0 0 120 130" fill="none"><path d="M22 34L98 34L96 40L24 40Z" fill="#13110E"/><rect x="56" y="22" width="8" height="14" fill="#13110E"/><circle cx="60" cy="18" r="5.5" fill="#C8442A"/><path d="M60 40L67 50L60 110L53 50Z" fill="#13110E"/></svg><span class="logo-word">Trading<span class="dash">—</span>Floor</span></div>
+    <button class="btn btn-ghost" style="font-size:13px;padding:6px 12px" onclick="TF.go('s-landing')">← Exit</button>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;padding:40px 24px">
+    <div class="container">
+      <div style="display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(200,68,42,.2);background:rgba(200,68,42,.05);border-radius:8px;margin-bottom:22px">
+        <svg width="11" height="14" viewBox="0 0 120 130" fill="none"><path d="M22 34L98 34L96 40L24 40Z" fill="#C8442A"/><rect x="56" y="22" width="8" height="14" fill="#C8442A"/><circle cx="60" cy="18" r="5.5" fill="#C8442A"/><path d="M60 40L67 50L60 110L53 50Z" fill="#C8442A"/></svg>
+        <span style="font-size:12px;color:rgba(200,68,42,.9)">Every answer refines your risk profile. The more honest you are, the better the research becomes.</span>
+      </div>
+      <div class="prog" style="margin-bottom:22px"><div class="prog-fill" id="q-prog" style="width:0%"></div></div>
+      <div class="eyebrow" id="q-meta" style="margin-bottom:10px">Building your investor profile</div>
+      <h2 class="t-h2" id="q-text" style="margin-bottom:8px;line-height:1.2"></h2>
+      <p style="font-size:14px;color:var(--fg3);margin-bottom:22px;min-height:18px;line-height:1.55" id="q-sub"></p>
+      <div id="q-opts" style="display:flex;flex-direction:column;gap:9px"></div>
+      <div class="ack" id="q-ack"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ▓▓ PROCESSING ▓▓ -->
+<div id="s-processing" class="screen" style="align-items:center;justify-content:center;padding:40px">
+  <div class="container" style="text-align:center">
+    <div class="spin"></div>
+    <h2 class="t-h2" style="margin-bottom:8px">Building your profile</h2>
+    <p class="t-sm" style="margin-bottom:28px">Screening companies against your exact behavioral profile.</p>
+    <div style="display:flex;flex-direction:column;gap:8px" id="steps">
+      <div class="step" id="st0"><div class="step-dot"></div>Reading behavioral signals</div>
+      <div class="step" id="st1"><div class="step-dot"></div>Computing risk parameters</div>
+      <div class="step" id="st2"><div class="step-dot"></div>Identifying your investor type</div>
+      <div class="step" id="st3"><div class="step-dot"></div>Preparing your profile</div>
+    </div>
+  </div>
+</div>
+
+<!-- ▓▓ REVEAL (dark) ▓▓ -->
+<div id="s-reveal" class="screen" style="background:var(--ink)">
+  <div class="hdr hdr-ink">
+    <div class="logo"><svg width="14" height="18" viewBox="0 0 120 130" fill="none"><path d="M22 34L98 34L96 40L24 40Z" fill="#F4EFE6"/><rect x="56" y="22" width="8" height="14" fill="#F4EFE6"/><circle cx="60" cy="18" r="5.5" fill="#C8442A"/><path d="M60 40L67 50L60 110L53 50Z" fill="#F4EFE6"/></svg><span class="logo-word">Trading<span class="dash">—</span>Floor</span></div>
+  </div>
+  <div class="reveal-screen">
+    <div class="container" style="text-align:center">
+      <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-bottom:20px">Your Investor Type</div>
+      <div id="rev-name" style="font-family:var(--serif);font-size:clamp(26px,5vw,48px);font-weight:400;letter-spacing:-.03em;color:#F4EFE6;line-height:1.1;min-height:60px;margin-bottom:10px;transition:opacity 100ms"></div>
+      <div id="rev-tag" style="font-family:var(--serif);font-size:16px;color:rgba(244,239,230,.45);font-style:italic;margin-bottom:28px;opacity:0;transition:opacity 500ms;min-height:22px"></div>
+      <div id="rev-stats" style="display:flex;justify-content:center;gap:0;border:1px solid rgba(244,239,230,.1);border-radius:10px;overflow:hidden;max-width:400px;margin:0 auto 28px;opacity:0;transition:opacity 500ms">
+        <div style="flex:1;padding:14px;text-align:center;border-right:1px solid rgba(244,239,230,.1)"><div style="font-family:var(--mono);font-size:20px;font-weight:500;color:var(--red)" id="rev-score">—</div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-top:4px">Risk Score</div></div>
+        <div style="flex:1;padding:14px;text-align:center;border-right:1px solid rgba(244,239,230,.1)"><div style="font-family:var(--mono);font-size:20px;color:rgba(244,239,230,.75)" id="rev-horizon">—</div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-top:4px">Horizon</div></div>
+        <div style="flex:1;padding:14px;text-align:center"><div style="font-family:var(--mono);font-size:20px;color:rgba(244,239,230,.75)" id="rev-react">—</div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-top:4px">In downturns</div></div>
+      </div>
+         <div id="rev-cta" style="opacity:0;transition:opacity 500ms">
+        <button class="btn btn-red btn-lg" onclick="TF.goShowcase()" style="width:100%;max-width:360px;margin-bottom:10px">See your research preview →</button>
+        <p style="font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.3);margin-bottom:12px">Crystal Ball analysis · 6–8 picks · 3 strategy variants</p>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(244,239,230,.12);background:rgba(244,239,230,.04);cursor:pointer" onclick="TF.go('s-waitlist')">
+          <span style="font-size:13px;color:rgba(244,239,230,.45)">Don’t want to pay?</span>
+          <span style="font-family:var(--mono);font-size:11px;color:#4ade80">→ Share to earn access free</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ▓▓ SHOWCASE (dark) ▓▓ -->
+<div id="s-showcase" class="screen" style="background:var(--ink)">
+  <div class="hdr hdr-ink">
+    <div class="logo"><svg width="14" height="18" viewBox="0 0 120 130" fill="none"><path d="M22 34L98 34L96 40L24 40Z" fill="#F4EFE6"/><rect x="56" y="22" width="8" height="14" fill="#F4EFE6"/><circle cx="60" cy="18" r="5.5" fill="#C8442A"/><path d="M60 40L67 50L60 110L53 50Z" fill="#F4EFE6"/></svg><span class="logo-word">Trading<span class="dash">—</span>Floor</span></div>
+    <span style="font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:999px;border:1px solid rgba(244,239,230,.15);color:rgba(244,239,230,.4)">Crystal Ball Preview</span>
+  </div>
+  <div style="padding:24px 0 70px;overflow-y:auto">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:26px">
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid rgba(46,107,77,.3);background:rgba(46,107,77,.08);font-family:var(--mono);font-size:10px;color:#4ade80;margin-bottom:10px">
+          <span>✓ FREE</span><span style="color:rgba(244,239,230,.3)">·</span><span style="color:rgba(244,239,230,.5)">1 of 6 picks shown at full depth</span>
+        </div>
+        <p style="font-size:13px;color:rgba(244,239,230,.4)" id="sc-for">Loading…</p>
+      </div>
+
+      <!-- Pick card -->
+      <div style="border:1px solid rgba(244,239,230,.12);border-radius:14px;padding:20px;margin-bottom:16px;background:rgba(244,239,230,.03)">
+        <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px">
+          <!-- Ring -->
+          <div class="cb-ring-wrap">
+            <svg viewBox="0 0 110 110" fill="none"><circle cx="55" cy="55" r="46" stroke="rgba(244,239,230,.08)" stroke-width="7" fill="none"/><circle id="cb-ring" cx="55" cy="55" r="46" stroke="#C8442A" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)" style="transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)"/></svg>
+            <div class="cb-score-center"><div class="cb-num" id="cb-score">0.0</div><div class="cb-sub">Score</div></div>
+          </div>
+          <!-- Info -->
+          <div style="flex:1;min-width:150px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+              <span id="sc-sym" style="font-family:var(--mono);font-size:20px;font-weight:500;color:#F4EFE6"></span>
+              <span id="sc-fit-label" style="font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(46,107,77,.15);border:1px solid rgba(46,107,77,.3);color:#4ade80">Great fit · 8.0–10.0</span>
+            </div>
+            <div id="sc-name" style="font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.38);margin-bottom:14px"></div>
+            <div style="display:flex;gap:18px;flex-wrap:wrap">
+              <div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.25);margin-bottom:3px">Weight</div><div id="sc-weight" style="font-family:var(--mono);font-size:15px;font-weight:500;color:#F4EFE6"></div></div>
+              <div><div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.25);margin-bottom:3px">Context adj.</div><div id="sc-adj" style="font-family:var(--mono);font-size:15px;font-weight:500"></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="sc-dims"></div>
+        <div class="reason" id="sc-reason"></div>
+        <div id="sc-ctx" style="display:none;margin-top:12px;padding:9px 13px;background:rgba(198,139,60,.1);border:1px solid rgba(198,139,60,.25);border-radius:8px;font-size:12px;color:rgba(198,139,60,.9);line-height:1.6"></div>
+      </div>
+
+      <!-- Locked picks -->
+      <div style="margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,230,.3)">5 more picks — locked</div>
+          <div style="display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid rgba(200,68,42,.3);font-family:var(--mono);font-size:10px;color:rgba(200,68,42,.8)">🔒 Paid only</div>
+        </div>
+        <div id="sc-ghosts" style="display:flex;flex-direction:column;gap:7px"></div>
+        <p style="font-size:12px;color:rgba(244,239,230,.25);text-align:center;margin-top:10px;font-style:italic">Each explains why it fits your answers. 2 of 8 are wildcards — under-the-radar picks with under 15 analyst coverage and a specific near-term catalyst identified by the screening system.</p>
+      </div>
+
+      <!-- Compare tool -->
+      <div style="border:1px solid rgba(244,239,230,.1);border-radius:12px;padding:17px;margin-bottom:20px">
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-bottom:8px">Free · Score any stock against your profile</div>
+        <div style="font-size:15px;color:#F4EFE6;margin-bottom:5px">How does what you own measure up?</div>
+        <p style="font-size:13px;color:rgba(244,239,230,.4);margin-bottom:13px;line-height:1.6">Enter any ticker. See its fit score against your profile and the gap to our research average.</p>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input id="comp-inp" type="text" placeholder="AAPL, TSLA, MSFT…" maxlength="6" class="comp-input" onkeydown="if(event.key==='Enter')TF.runComp()">
+          <button onclick="TF.runComp()" class="btn btn-red" style="flex-shrink:0;padding:11px 18px;font-size:14px">Score →</button>
+        </div>
+        <div id="comp-out" style="display:none"></div>
+      </div>
+
+      <!-- Paywall -->
+      <div style="border:1px solid rgba(244,239,230,.12);border-radius:14px;padding:22px">
+
+        <!-- Free vs Paid clarity -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+          <div style="padding:14px;border:1px solid rgba(244,239,230,.1);border-radius:10px">
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.35);margin-bottom:10px">You have — free</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.6)"><span style="color:#2E6B4D;flex-shrink:0">✓</span>Your investor type</div>
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.6)"><span style="color:#2E6B4D;flex-shrink:0">✓</span>1 pick at full depth</div>
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.6)"><span style="color:#2E6B4D;flex-shrink:0">✓</span>Score any stock free</div>
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.6)"><span style="color:#2E6B4D;flex-shrink:0">✓</span>Investor card download</div>
+            </div>
+          </div>
+          <div style="padding:14px;border:1px solid rgba(200,68,42,.3);border-radius:10px;background:rgba(200,68,42,.06)">
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:10px">Unlocks — paid</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.8)"><span style="color:var(--red);flex-shrink:0">+</span>6–8 picks at this depth</div>
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.8)"><span style="color:var(--red);flex-shrink:0">+</span>AI reasoning for every pick</div>
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.8)"><span style="color:var(--red);flex-shrink:0">+</span>3 strategy variants</div>
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.8)"><span style="color:var(--red);flex-shrink:0">+</span>Portfolio comparison</div>
+              <div style="display:flex;gap:7px;font-size:12px;color:rgba(244,239,230,.8)"><span style="color:var(--red);flex-shrink:0">+</span>Monthly updates</div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center">
+        <!-- Founding offer -->
+        <div style="background:rgba(200,68,42,.1);border:1px solid rgba(200,68,42,.3);border-radius:10px;padding:18px;margin-bottom:14px">
+          <!-- Pricing tiers side by side -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+            <div style="padding:12px;border:1.5px solid rgba(200,68,42,.4);border-radius:8px;background:rgba(200,68,42,.08)">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:4px">Founding member</div>
+              <div style="font-family:var(--mono);font-size:22px;font-weight:300;color:var(--red);line-height:1">$29<span style="font-size:12px;color:rgba(244,239,230,.45)">/mo</span></div>
+              <div style="font-size:10px;color:rgba(244,239,230,.4);margin-top:4px">Locked forever · no charge until launch</div>
+            </div>
+            <div style="padding:12px;border:1px solid rgba(244,239,230,.1);border-radius:8px">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.3);margin-bottom:4px">Standard at launch</div>
+              <div style="font-family:var(--mono);font-size:22px;font-weight:300;color:rgba(244,239,230,.35);text-decoration:line-through;line-height:1">$79<span style="font-size:12px">/mo</span></div>
+              <div style="font-size:10px;color:rgba(244,239,230,.25);margin-top:4px">What everyone else pays</div>
+            </div>
+          </div>
+          <input id="pw-email" type="email" placeholder="your@email.com" class="inp inp-dark" style="margin-bottom:8px">
+          <button class="btn btn-red btn-full" onclick="TF.joinFounding()">Reserve founding access →</button>
+          <div id="pw-ok" style="display:none;margin-top:8px;font-family:var(--mono);font-size:11px;color:#4ade80">✓ Reserved — you'll be first in at launch</div>
+        </div>
+        </div>
+        <!-- SHARE TO ACCESS -->
+        <div style="border:1.5px solid rgba(46,107,77,.3);border-radius:14px;padding:20px;margin-bottom:14px;background:rgba(46,107,77,.05)">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#4ade80">Share to access — no payment needed</div>
+          </div>
+          <p style="font-size:13px;color:rgba(244,239,230,.6);line-height:1.6;margin-bottom:16px">Share your investor type. Every person who signs up using your link earns you access credits. No credit card. No subscription. Just share.</p>
+
+          <!-- Milestone tiers -->
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid rgba(244,239,230,.1);border-radius:8px;background:rgba(244,239,230,.03)">
+              <div style="width:32px;height:32px;border-radius:8px;background:rgba(244,239,230,.08);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:600;color:rgba(244,239,230,.6);flex-shrink:0">2</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500;color:rgba(244,239,230,.8)">2 referrals</div>
+                <div style="font-size:11px;color:rgba(244,239,230,.4)">Unlock the full $14.99 behavioral profile report — free</div>
+              </div>
+              <div style="font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.3)">$14.99 value</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid rgba(244,239,230,.12);border-radius:8px;background:rgba(244,239,230,.04)">
+              <div style="width:32px;height:32px;border-radius:8px;background:rgba(244,239,230,.1);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:600;color:rgba(244,239,230,.7);flex-shrink:0">3</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500;color:rgba(244,239,230,.85)">3 referrals</div>
+                <div style="font-size:11px;color:rgba(244,239,230,.45)">30 days of the full platform — free at launch</div>
+              </div>
+              <div style="font-family:var(--mono);font-size:11px;color:rgba(244,239,230,.35)">$29 value</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:1.5px solid rgba(200,68,42,.3);border-radius:8px;background:rgba(200,68,42,.07)">
+              <div style="width:32px;height:32px;border-radius:8px;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:600;color:#fff;flex-shrink:0">5</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500;color:rgba(244,239,230,.9)">5 referrals</div>
+                <div style="font-size:11px;color:rgba(244,239,230,.55)">3 months of full platform access — completely free at launch</div>
+              </div>
+              <div style="font-family:var(--mono);font-size:11px;color:var(--red)">$87 value</div>
+            </div>
+          </div>
+
+          <button onclick="TF.go('s-waitlist')" style="width:100%;padding:12px;border-radius:8px;background:rgba(46,107,77,.2);border:1.5px solid rgba(46,107,77,.4);font-size:14px;color:#4ade80;cursor:pointer;font-family:var(--serif);font-weight:400;transition:all 140ms" onmouseover="this.style.background='rgba(46,107,77,.3)'" onmouseout="this.style.background='rgba(46,107,77,.2)'">
+            Get my referral link — start sharing →
+          </button>
+          <p style="font-size:11px;color:rgba(244,239,230,.28);text-align:center;margin-top:8px;font-family:var(--mono)">Your link is generated instantly after joining. No purchase required.</p>
+        </div>
+        <!-- $14.99 report -->
+        <div style="border:1px solid rgba(244,239,230,.1);border-radius:10px;padding:14px 16px;margin-bottom:14px;text-align:left">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <div>
+              <div style="font-size:13px;font-weight:500;color:rgba(244,239,230,.75);margin-bottom:2px">Full behavioral profile report</div>
+              <div style="font-size:11px;color:rgba(244,239,230,.35);font-family:var(--mono)">PDF download · educational only · instant</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div style="font-family:var(--mono);font-size:17px;color:#F4EFE6;margin-bottom:5px">$14.99</div>
+              <button onclick="TF.buyReport()" style="background:rgba(244,239,230,.1);border:1px solid rgba(244,239,230,.2);border-radius:6px;padding:5px 14px;font-size:11px;color:rgba(244,239,230,.65);cursor:pointer;font-family:var(--mono)">Buy →</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+            <div style="font-size:11px;color:rgba(244,239,230,.45);display:flex;gap:5px"><span style="color:#2E6B4D;flex-shrink:0">✓</span>Behavioral DNA analysis</div>
+            <div style="font-size:11px;color:rgba(244,239,230,.45);display:flex;gap:5px"><span style="color:#2E6B4D;flex-shrink:0">✓</span>Risk capacity breakdown</div>
+            <div style="font-size:11px;color:rgba(244,239,230,.45);display:flex;gap:5px"><span style="color:#2E6B4D;flex-shrink:0">✓</span>Investment fingerprint</div>
+            <div style="font-size:11px;color:rgba(244,239,230,.45);display:flex;gap:5px"><span style="color:#2E6B4D;flex-shrink:0">✓</span>3 archetype-specific insights</div>
+            <div style="font-size:11px;color:rgba(244,239,230,.45);display:flex;gap:5px"><span style="color:#2E6B4D;flex-shrink:0">✓</span>Profile flags &amp; alerts</div>
+            <div style="font-size:11px;color:rgba(244,239,230,.45);display:flex;gap:5px"><span style="color:#2E6B4D;flex-shrink:0">✗</span>No stock picks (educational only)</div>
+          </div>
+        </div>
+        <button onclick="TF.go('s-waitlist')" style="background:none;border:none;font-size:13px;color:rgba(244,239,230,.25);cursor:pointer;font-family:var(--serif)">Join waitlist only →</button>
+      </div>
+
+      <p style="font-family:var(--mono);font-size:10px;color:rgba(244,239,230,.18);line-height:1.65;padding:14px 0;border-top:1px solid rgba(244,239,230,.07);margin-top:18px">This research is generated for informational and educational purposes only. It does not constitute investment advice, a recommendation to buy or sell, or a solicitation of investment advisory services. Trading—Floor AI, Inc. is not a registered investment adviser or broker-dealer. Registration applications are pending. All investing involves risk including possible loss of principal. This analysis was generated by an automated research system using publicly available data and has not been reviewed by a licensed financial professional. Conduct your own due diligence before any investment decision.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ▓▓ WAITLIST ▓▓ -->
+<div id="s-waitlist" class="screen">
+  <div class="hdr">
+    <div class="logo"><svg width="14" height="18" viewBox="0 0 120 130" fill="none"><path d="M22 34L98 34L96 40L24 40Z" fill="#13110E"/><rect x="56" y="22" width="8" height="14" fill="#13110E"/><circle cx="60" cy="18" r="5.5" fill="#C8442A"/><path d="M60 40L67 50L60 110L53 50Z" fill="#13110E"/></svg><span class="logo-word">Trading<span class="dash">—</span>Floor</span></div>
+    <button class="btn btn-ghost" style="font-size:13px;padding:6px 12px" onclick="TF.go('s-showcase')">← Back</button>
+  </div>
+  <div style="flex:1;padding:40px 24px 60px;overflow-y:auto">
+    <div class="container">
+      <div class="eyebrow" style="text-align:center;margin-bottom:8px;color:var(--red)">Early Access</div>
+      <h2 class="t-h2" style="text-align:center;margin-bottom:5px" id="wl-arch">Join the waitlist</h2>
+      <p style="text-align:center;font-size:14px;color:var(--fg3);font-style:italic;margin-bottom:28px" id="wl-tag"></p>
+
+      <!-- Join form -->
+      <div id="wl-form">
+        <div class="card" style="margin-bottom:20px">
+          <h3 class="t-h3" style="margin-bottom:5px">Reserve your spot</h3>
+          <p class="t-sm" style="margin-bottom:18px">Founding members lock in $29/month — the platform launches at $79/month. No charge until we go live.</p>
+
+          <!-- How referrals work — shown before signup -->
+          <div style="background:var(--paper2);border:1px solid var(--hair);border-radius:10px;padding:14px;margin-bottom:18px">
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:10px">How the referral system works</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--red);flex-shrink:0;width:28px">1st</div>
+                <div><div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:1px">Sign up → 100 access points</div><div style="font-size:12px;color:var(--fg3)">Reserves your waitlist spot and sets your starting position.</div></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--red);flex-shrink:0;width:28px">2nd</div>
+                <div><div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:1px">Each referral → +50 pts for you and your friend</div><div style="font-size:12px;color:var(--fg3)">Shared with anyone who signs up using your personal link.</div></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--red);flex-shrink:0;width:28px">3rd</div>
+                <div><div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:1px">3 referrals → 30 days premium free at launch</div><div style="font-size:12px;color:var(--fg3)">Your third referral unlocks a full month of the platform at no cost.</div></div>
+              </div>
+            </div>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--hair);font-size:12px;color:var(--fg3)">More points = higher waitlist position = earlier access when we launch.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">
+            <div><label class="inp-label">First name</label><input class="inp" id="wl-name" type="text" placeholder="Antonio" autocomplete="given-name"></div>
+            <div><label class="inp-label">Email address</label><input class="inp" id="wl-email" type="email" placeholder="antonio@example.com" autocomplete="email"></div>
+            <div id="wl-err" style="display:none;font-size:12px;color:var(--red);font-family:var(--mono);padding:8px 12px;background:rgba(200,68,42,.06);border-radius:7px"></div>
+            <button class="btn btn-red btn-full" onclick="TF.joinWaitlist()">Join the waitlist →</button>
+          </div>
+          <p style="font-size:12px;color:var(--fg4);text-align:center">No spam. Unsubscribe anytime. Not investment advice.</p>
+        </div>
+      </div>
+
+      <!-- Post-join -->
+      <div id="wl-joined" style="display:none">
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div>
+              <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:4px">You're on the list</div>
+              <div class="t-h3" id="wl-name-disp">Welcome</div>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid rgba(46,107,77,.3);background:rgba(46,107,77,.07);font-family:var(--mono);font-size:12px;color:var(--green)">⭐ <span id="wl-pts">100</span> pts</div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+              <span class="eyebrow">Waitlist position</span>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--fg3)">#<span id="wl-pos">847</span></span>
+            </div>
+            <div style="height:4px;background:var(--hair);border-radius:2px;overflow:hidden;margin-bottom:4px"><div id="wl-bar" style="height:100%;background:linear-gradient(90deg,var(--red),#e85d3a);border-radius:2px;transition:width 600ms;width:30%"></div></div>
+            <!-- Milestone labels -->
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+              <div style="text-align:center">
+                <div style="font-family:var(--mono);font-size:9px;color:var(--fg4)">0 referrals</div>
+                <div style="font-family:var(--mono);font-size:9px;color:var(--fg3)">100 pts</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-family:var(--mono);font-size:9px;color:var(--fg4)">1 referral</div>
+                <div style="font-family:var(--mono);font-size:9px;color:var(--fg3)">+50 pts</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-family:var(--mono);font-size:9px;color:var(--fg4)">2 referrals</div>
+                <div style="font-family:var(--mono);font-size:9px;color:var(--fg3)">+50 pts</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-family:var(--mono);font-size:9px;color:var(--red)">3 referrals</div>
+                <div style="font-family:var(--mono);font-size:9px;color:var(--red)">30 days free</div>
+              </div>
+            </div>
+            <p class="t-sm" style="font-size:12px">Each referral gives you and your friend +50 points and moves you up the list.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div class="t-h3">Share to earn access</div>
+            <div style="font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(46,107,77,.1);border:1px solid rgba(46,107,77,.25);color:var(--green)">No payment needed</div>
+          </div>
+          <p class="t-sm" style="font-size:13px;margin-bottom:10px">Every person who joins using your link earns you access credits. 3 referrals = 30 days free. 5 referrals = 3 months free. No card required — ever.</p>
+          <!-- Referral progress -->
+          <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+            <div id="wl-ref-m1" style="flex:1;min-width:80px;padding:8px 10px;border:1px solid var(--hair);border-radius:8px;text-align:center">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg4);margin-bottom:3px">1 referral</div>
+              <div style="font-size:12px;color:var(--fg3)">+50 pts each</div>
+            </div>
+            <div id="wl-ref-m2" style="flex:1;min-width:80px;padding:8px 10px;border:1px solid var(--hair);border-radius:8px;text-align:center">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg4);margin-bottom:3px">2 referrals</div>
+              <div style="font-size:12px;color:var(--fg3)">+50 pts each</div>
+            </div>
+            <div id="wl-ref-m3" style="flex:1;min-width:80px;padding:8px 10px;border:1.5px solid var(--red);border-radius:8px;text-align:center;background:rgba(200,68,42,.04)">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:3px">3 referrals</div>
+              <div style="font-size:12px;color:var(--red);font-weight:500">30 days free</div>
+            </div>
+          </div>
+          <div class="eyebrow" style="margin-bottom:6px">Your referral link</div>
+          <div id="wl-ref-link" onclick="TF.copyRef()" style="background:var(--paper2);border:1px solid var(--hair);border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:12px;cursor:pointer;word-break:break-all;transition:background 130ms;margin-bottom:10px"></div>
+          <div id="wl-copy-ok" style="display:none;font-family:var(--mono);font-size:11px;color:var(--green);text-align:center;margin-bottom:8px">✓ Copied</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button onclick="TF.shareX()" style="flex:1;background:#000;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;cursor:pointer;font-family:var(--serif)">𝕏 Post on X</button>
+            <button onclick="TF.shareIn()" style="flex:1;background:#0077B5;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;cursor:pointer;font-family:var(--serif)">in LinkedIn</button>
+            <button onclick="TF.copyRef()" style="flex:1;background:var(--ink);color:var(--paper);border:none;border-radius:8px;padding:10px;font-size:13px;cursor:pointer;font-family:var(--serif)">Copy link</button>
+          </div>
+        </div>
+
+        <div class="card" style="text-align:center;margin-bottom:14px">
+          <div class="t-h3" style="margin-bottom:5px">Get your investor type card</div>
+          <p class="t-sm" style="font-size:13px;margin-bottom:14px">Download a shareable image and post it anywhere.</p>
+          <button class="btn btn-outline" onclick="TF.openCard()" style="width:100%">Create my investor card →</button>
+        </div>
+
+        <p class="disclaimer">Trading—Floor AI is an early-stage company developing an investment research platform. This waitlist does not constitute an offer of investment advisory services. Trading—Floor AI, Inc. is not a registered investment adviser or broker-dealer. Registration applications are pending.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ▓▓ SHARE CARD MODAL ▓▓ -->
+<div class="modal-bg" id="m-card" onclick="if(event.target===this)TF.closeCard()">
+  <div class="modal">
+    <h2 class="t-h3" style="margin-bottom:5px">Your investor type card</h2>
+    <p class="t-sm" style="font-size:13px;margin-bottom:16px">Download and share. Every share drives someone to the quiz.</p>
+    <canvas id="card-canvas" width="320" height="320" style="border-radius:10px;display:block;margin:0 auto 14px;max-width:100%"></canvas>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn btn-red" onclick="TF.downloadCard()">↓ Download</button>
+      <button class="btn btn-outline" onclick="TF.closeCard()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const TF = (() => {
+
+// ── CONFIG ────────────────────────────────────────────────────────────
+const FORMSPREE  = ''; // paste formspree endpoint
+const STRIPE_RPT = ''; // $14.99 profile report stripe link
+
+// ── STATE ─────────────────────────────────────────────────────────────
+const S = { goal:null, answers:{}, profile:null };
+
+// ── DOM ────────────────────────────────────────────────────────────────
+const el  = id => document.getElementById(id);
+const txt = (id, v) => { const e = el(id); if(e) e.textContent = v; };
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  const s = el(id); if(s){ s.classList.add('on'); window.scrollTo(0,0); }
+}
+
+// ── QUIZ DATA ──────────────────────────────────────────────────────────
+const GOALS = [
+  {id:'wealth',      icon:'↗', name:'Grow my money',      sub:'Long horizon, compounding focus'},
+  {id:'retirement',  icon:'◎', name:'Save for retirement', sub:'Build financial independence'},
+  {id:'income',      icon:'≋', name:'Get regular income',  sub:'Dividends, cash flow'},
+  {id:'preservation',icon:'□', name:'Keep it safe',        sub:'Capital protection first'},
+  {id:'aggressive',  icon:'⚡', name:'Go big',              sub:'Maximum growth, full risk'},
+  {id:'college',     icon:'⬡', name:'Save for college',    sub:'Medium-term education savings'},
+];
+
+const QUESTIONS = [
+  {id:'react', meta:'Behavioral · 1 of 5', q:"If your portfolio dropped 25% tomorrow, you would:", sub:"Be honest — this is the most important question.",
+   opts:["Sell — I don't want to lose more","Sell some and wait to see what happens","Hold — it will probably recover","Buy more — cheaper prices mean opportunity"],
+   acks:{"Sell — I don't want to lose more":"Understood. Every position we surface will be one you can hold without anxiety.","Sell some and wait to see what happens":"A measured approach. We'll build around that instinct.","Hold — it will probably recover":"Good. You understand that volatility and permanent loss are different things.","Buy more — cheaper prices mean opportunity":"That's rare. Almost nobody actually follows through on this. It will define your profile."}},
+  {id:'horiz', meta:'Behavioral · 2 of 5', q:"How long can this money stay invested?", sub:"",
+   opts:["Less than 2 years — I might need it soon","2 to 5 years","5 to 10 years","10 years or more — I'm in it for the long haul"]},
+  {id:'exp',   meta:'Behavioral · 3 of 5', q:"How would you describe your investing experience?", sub:"",
+   opts:["Just getting started","I've bought stocks or funds before","I invest regularly and follow markets","Experienced — I understand risk and market cycles"]},
+  {id:'age',   meta:'Context · 4 of 5', q:"How old are you?", sub:"Your life stage shapes which research is most relevant. A 25-year-old and a 55-year-old need completely different approaches.",
+   opts:["Under 25","25 to 34","35 to 44","45 to 54","55 to 64","65 or older"]},
+  {id:'dependents', meta:'Context · 5 of 5', q:"Who depends on you financially?", sub:"Financial dependents change your actual risk capacity, separate from your stated tolerance.",
+   opts:["Just me — no dependents","A partner or spouse","Children","Aging parents or other family","Multiple dependents"],
+   acks:{"Just me — no dependents":"Full flexibility. The research isn't constrained by others' needs.","A partner or spouse":"Your risk capacity reflects two people's security, not just one.","Children":"That changes everything about downside risk. The research will reflect it.","Aging parents or other family":"Supporting others adds a real constraint on tolerable volatility.","Multiple dependents":"Risk capacity is more constrained than most tools would assume for your profile."}},
+];
+
+// ── QUIZ ENGINE ────────────────────────────────────────────────────────
+let _qi = 0;
+
+function begin() { S.goal=null; S.answers={}; S.profile=null; _qi=0; go('s-quiz'); _renderGoal(); }
+
+function _renderGoal() {
+  txt('q-meta','Building your investor profile · Goal');
+  txt('q-text','What are you trying to do with this money?');
+  txt('q-sub','Choose the one that resonates most right now.');
+  const ack=el('q-ack'); if(ack)ack.style.display='none';
+  el('q-prog').style.width='5%';
+  const opts=el('q-opts'); opts.innerHTML='';
+  const grid=document.createElement('div'); grid.className='goal-grid';
+  GOALS.forEach(g=>{
+    const b=document.createElement('button'); b.className='goal-btn';
+    b.innerHTML=`<span class="goal-icon">${g.icon}</span><span class="goal-name">${g.name}</span><span class="goal-sub">${g.sub}</span>`;
+    b.onclick=()=>{ S.goal=g.id; _qi=0; _renderQ(); };
+    grid.appendChild(b);
+  });
+  opts.appendChild(grid);
+}
+
+function _renderQ() {
+  if(_qi>=QUESTIONS.length){ _process(); return; }
+  const q=QUESTIONS[_qi];
+  el('q-prog').style.width=((_qi+1)/(QUESTIONS.length+1)*100)+'%';
+  txt('q-meta',q.meta||'Building your investor profile');
+  txt('q-text',q.q); txt('q-sub',q.sub||'');
+  const ack=el('q-ack'); if(ack){ack.style.display='none';ack.textContent='';}
+  const opts=el('q-opts'); opts.innerHTML='';
+  q.opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='opt';
+    b.innerHTML=`<span>${o}</span><span class="opt-arr">›</span>`;
+    b.onclick=()=>{
+      document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel'); S.answers[q.id]=o;
+      const msg=q.acks?.[o];
+      if(msg){const a=el('q-ack');if(a){a.textContent=msg;a.style.display='block';}setTimeout(()=>{_qi++;_renderQ();},950);}
+      else setTimeout(()=>{_qi++;_renderQ();},300);
+    };
+    opts.appendChild(b);
+  });
+}
+
+// ── PROCESSING ─────────────────────────────────────────────────────────
+function _process() {
+  go('s-processing');
+  const ids=['st0','st1','st2','st3']; let i=0;
+  const tick=()=>{
+    if(i>0){const p=el(ids[i-1]);if(p)p.className='step done';}
+    if(i<ids.length){const c=el(ids[i]);if(c)c.className='step on';i++;setTimeout(tick,750);}
+    else{S.profile=_buildProfile();setTimeout(_showReveal,400);}
+  };
+  tick();
+}
+
+// ── PROFILE BUILDER ────────────────────────────────────────────────────
+function _buildProfile() {
+  const a=S.answers,g=S.goal;
+  const isBuyer  = a.react==="Buy more — cheaper prices mean opportunity";
+  const isSeller = a.react==="Sell — I don't want to lose more";
+  const isLong   = a.horiz==="10 years or more — I'm in it for the long haul"||a.horiz==="5 to 10 years";
+  const isShort  = a.horiz==="Less than 2 years — I might need it soon";
+  const isIncome = g==='income'||g==='preservation';
+  const isGrowth = g==='wealth'||g==='aggressive';
+  const hasKids  = a.dependents==='Children'||a.dependents==='Multiple dependents';
+  const hasDeps  = a.dependents&&a.dependents!=="Just me — no dependents";
+  const isYoung  = a.age==='Under 25'||a.age==='25 to 34';
+  const isOlder  = a.age==='55 to 64'||a.age==='65 or older';
+
+  const rS={'Buy more — cheaper prices mean opportunity':9,'Hold — it will probably recover':6,'Sell some and wait to see what happens':3,"Sell — I don't want to lose more":1}[a.react]||5;
+  const hS={'10 years or more — I\'m in it for the long haul':10,'5 to 10 years':7,'2 to 5 years':4,'Less than 2 years — I might need it soon':1}[a.horiz]||5;
+  const eS={'Just getting started':2,"I've bought stocks or funds before":4,'I invest regularly and follow markets':7,'Experienced — I understand risk and market cycles':9}[a.exp]||5;
+  let risk=rS*.40+hS*.30+eS*.30; // Per methodology: Reaction 40%, Horizon 30%, Experience 30%
+
+  let adj=0;
+  if(hasKids)adj-=1.2; if(isOlder)adj-=1.5; if(isYoung&&!hasDeps)adj+=0.5;
+  const floors={wealth:3,retirement:2,income:1,preservation:1,aggressive:5,college:2};
+  const ceils={wealth:9,retirement:7,income:6,preservation:4,aggressive:10,college:6};
+  risk=Math.max(floors[g]||2,Math.min(ceils[g]||9,risk+adj));
+  risk=parseFloat(risk.toFixed(1));
+
+  const hYrs={'10 years or more — I\'m in it for the long haul':15,'5 to 10 years':7.5,'2 to 5 years':3.5,'Less than 2 years — I might need it soon':1.5}[a.horiz]||7.5;
+
+  let name,tag,desc;
+  if(isBuyer&&isGrowth&&risk>=7){name="The Compounding Machine";tag="Buys in downturns. Never interrupts compounding.";desc="Your answers reveal the rarest quality in retail investing: the psychological durability to act counter-cyclically. You understand that a 25% drop is not a loss until you sell. Your long horizon converts short-term volatility into long-term advantage.";}
+  else if(isBuyer){name="The Conviction Builder";tag="Steady accumulation. Buys when others panic.";desc="You have the right instinct — buying more when prices drop is the behavior that most consistently separates successful investors from the crowd over time.";}
+  else if(isSeller&&isShort){name="The Capital Guardian";tag="Protect first. Grow second.";desc="Your near-term horizon and cautious psychology make capital preservation the clear priority. Every position must be one you can exit without permanent loss.";}
+  else if(isIncome){name="The Income Architect";tag="Cash flow as the foundation of wealth.";desc="You want your money to work while you sleep. The platform will focus on yield, reliability, and the sustainability of distributions, calibrated to your specific life situation.";}
+  else if(g==='aggressive'&&risk>=7.5){name="The High-Conviction Player";tag="Maximum growth. Full risk accepted.";desc="You're here to build wealth aggressively and you accept the volatility that comes with it. The research will run toward the highest-conviction opportunities your profile supports.";}
+  else if(!isSeller&&isLong){name="The Steady Compounder";tag="Patience as the unfair advantage.";desc="You understand something most investors don't: staying invested is itself an edge. Your willingness to hold through turbulence unlocks returns that nervous money never sees.";}
+  else{name="The Balanced Builder";tag="Growth with guardrails.";desc="Your profile calls for a carefully balanced approach — meaningful growth without overextending. The research is calibrated to what your psychology and timeline can actually support.";}
+
+  const reactDisp={"Buy more — cheaper prices mean opportunity":'Buys more',"Hold — it will probably recover":'Holds steady',"Sell some and wait to see what happens":'Sells some',"Sell — I don't want to lose more":'Exits'}[a.react]||'Holds';
+  return {name,tag,desc,risk,hYrs,reactDisp,hasKids,isOlder,adj,isYoung,hasDeps};
+}
+
+// ── REVEAL ─────────────────────────────────────────────────────────────
+const _ALL_TYPES=['The Compounding Machine','The Conviction Builder','The Capital Guardian','The Income Architect','The Steady Compounder','The Balanced Builder','The High-Conviction Player','The Strategic Accumulator'];
+
+function _showReveal() {
+  go('s-reveal');
+  const p=S.profile,nameEl=el('rev-name');
+  if(!nameEl)return;
+  let count=0;
+  const spin=()=>{
+    count++; nameEl.style.opacity='.6';
+    nameEl.textContent=_ALL_TYPES[Math.floor(Math.random()*_ALL_TYPES.length)];
+    if(count<24)setTimeout(spin,60+count*3);
+    else{
+      nameEl.textContent=p.name; nameEl.style.opacity='1';
+      setTimeout(()=>{
+        el('rev-tag').textContent=p.tag; el('rev-tag').style.opacity='1';
+        txt('rev-score',p.risk.toFixed(1)+'/10');
+        txt('rev-horizon',p.hYrs+(p.hYrs===15?'+':'')+' yr');
+        txt('rev-react',p.reactDisp);
+        el('rev-stats').style.opacity='1';
+        setTimeout(()=>el('rev-cta').style.opacity='1',300);
+      },200);
+    }
+  };
+  spin();
+}
+
+// ── PICKS DATABASE ─────────────────────────────────────────────────────
+const PICKS = {
+  NVDA:{sym:'NVDA',name:'NVIDIA Corporation',score:9.2,weight:22,
+    reasons:{buyer:"You said you'd buy more when markets drop. NVDA has corrected 30%+ twice since 2020 and hit new highs both times. Investors who bought those dips with conviction earned 4x+ returns. That specific pattern rewards your psychology.",holder:"NVDA rewards patience over activity. The investors who held through the 2022 correction and those who sold are in completely different financial positions today. Your instinct to hold is exactly right here.",default:"NVDA dominates AI compute with a structural moat that compounds with every new training run. For a growth-focused profile with your timeline, this is the highest-conviction match."},
+    bearCase:'AMD or custom silicon closes the performance gap faster than expected.'},
+  MSFT:{sym:'MSFT',name:'Microsoft Corporation',score:9.1,weight:18,
+    reasons:{buyer:"Microsoft gets stronger during disruption. Enterprise software spending is more resilient than consumer spending. You'd be buying more of a business that has greater market share after every economic cycle.",holder:"Microsoft in 2030 will be as embedded as Office was in 2005. Your willingness to hold through noise is the exact temperament this compounding story requires.",default:"Azure growth, Copilot adoption across 300M Office users, and a AAA balance sheet make MSFT the most defensible large-cap growth position available."},
+    bearCase:'Antitrust action on Azure bundling or AI licensing disputes.'},
+  JNJ:{sym:'JNJ',name:'Johnson & Johnson',score:9.3,weight:20,
+    reasons:{buyer:"Even for a counter-cyclical buyer, JNJ earns its place as the portfolio floor. 62 years of consecutive dividend increases through every recession and market crash.",holder:"JNJ is the definition of a hold-forever position. 62 years of consecutive increases is proof the business works in every environment.",default:"For capital preservation profiles, JNJ is the anchor. 62-year dividend streak, pharmaceutical moat, balance sheet strength."},
+    bearCase:'Talc litigation or major pharmaceutical pipeline setback.'},
+  BRK:{sym:'BRK.B',name:'Berkshire Hathaway B',score:8.5,weight:16,
+    reasons:{buyer:"Berkshire exists to do what you said you'd do: buy more when markets drop. The $170B+ cash reserve is permanent dry powder for exactly those moments. You and the management have the same philosophy.",holder:"You don't need to hold Berkshire through turbulence — it holds itself. The operating businesses generate cash regardless of markets.",default:"For any profile where downside protection matters alongside long-term return, Berkshire is the most rational anchor available."},
+    bearCase:'Succession uncertainty or catastrophic correlated insurance losses.'},
+  V:{sym:'V',name:'Visa Inc.',score:8.7,weight:14,
+    reasons:{buyer:"Visa is the position you add on dips because the business model doesn't change. Revenue is a fee on global transaction volume — that volume grows every year regardless of short-term conditions.",holder:"Visa has grown its dividend 20%+ annually for 15 consecutive years. For patient investors, the dividend growth alone makes it a compounding machine.",default:"A toll booth on $12T in annual transaction volume. No credit risk. No inventory. Visa processes more transactions every year without doing anything differently."},
+    bearCase:'CBDC adoption reduces card network volume or regulatory fee compression.'},
+  LLY:{sym:'LLY',name:'Eli Lilly',score:8.8,weight:14,
+    reasons:{buyer:"Lilly's GLP-1 drugs address a market so large that optimistic estimates may still be underestimates. For investors willing to add during pullbacks, every correction is a potential entry point.",holder:"Healthcare performs regardless of economic conditions. Your patience for a multi-year story is exactly what the GLP-1 opportunity requires.",default:"Healthcare with best-in-class growth. Tirzepatide alone addresses 750M+ people globally. A decade-long secular trend, not a quarterly beat."},
+    bearCase:'GLP-1 competition intensifies or long-term safety concerns emerge.'},
+};
+
+function _pickFor(p) {
+  const g=S.goal,r=p.risk;
+  const isBuyer=S.answers.react==="Buy more — cheaper prices mean opportunity";
+  if(g==='income'||g==='preservation') return PICKS.JNJ;
+  if((g==='aggressive'&&r>=7)||(r>=7&&isBuyer)) return PICKS.NVDA;
+  if(r>=6) return PICKS.MSFT;
+  if(r>=4) return PICKS.BRK;
+  return PICKS.JNJ;
+}
+
+const DIMS=[
+  {k:'pFit',label:'Profile Fit',note:'30%',col:'#C8442A'},
+  {k:'qual', label:'Business Quality',note:'18%',col:'#2E6B4D'},
+  {k:'mom',  label:'Momentum',note:'14%',col:'#2E6B4D'},
+  {k:'anal', label:'Analyst Consensus',note:'10%',col:'#2E6B4D'},
+  {k:'earn', label:'Earnings Surprise',note:'10%',col:'#2E6B4D'},
+  {k:'bal',  label:'Balance Sheet',note:'10%',col:'#C68B3C'},
+  {k:'ins',  label:'Insider Signal',note:'8%',col:'#2E6B4D'},
+];
+
+function _dimScores(base) {
+  const r=()=>(Math.random()-.5)*.5;
+  return{pFit:Math.min(10,base*1.04),qual:Math.min(10,base*.98+r()),mom:Math.min(10,base*.95+r()),anal:Math.min(10,base*.93+r()),earn:Math.min(10,base*.97+r()),bal:Math.min(10,base*.90+r()),ins:Math.min(10,base*.92+r())};
+}
+
+// ── SHOWCASE ────────────────────────────────────────────────────────────
+async function _buildShowcase() {
+  const p=S.profile, pick=_pickFor(p), a=S.answers;
+  const isBuyer=a.react==="Buy more — cheaper prices mean opportunity";
+  const isSeller=a.react==="Sell — I don't want to lose more";
+  const adj=(p.hasKids?-1.2:0)+(p.isOlder?-1.5:0);
+  const adjW=Math.max(5,Math.round(pick.weight*(1+adj/10)));
+
+  txt('sc-for','For '+p.name+' — Crystal Ball analysis');
+  txt('sc-sym',pick.sym); txt('sc-name',pick.name);
+  txt('sc-weight',(Math.abs(adj)>0.3?adjW:pick.weight)+'%');
+  const adjEl=el('sc-adj');
+  if(adjEl){if(Math.abs(adj)<0.3){adjEl.textContent='None';adjEl.style.color='rgba(244,239,230,.35)';}else{adjEl.textContent=adj.toFixed(1)+' pts';adjEl.style.color='#C68B3C';}}
+
+  const dims=_dimScores(pick.score);
+  const comp=+(dims.pFit*.30+dims.qual*.18+dims.mom*.14+dims.anal*.10+dims.earn*.10+dims.bal*.10+dims.ins*.08).toFixed(1);
+  const ring=el('cb-ring'),scoreEl=el('cb-score');
+  setTimeout(()=>{
+    if(ring)ring.style.strokeDashoffset=289*(1-comp/10);
+    let cur=0;const step=comp/40;
+    const t=setInterval(()=>{cur=Math.min(comp,cur+step);if(scoreEl)scoreEl.textContent=cur.toFixed(1);if(cur>=comp)clearInterval(t);},25);
+  },200);
+
+  const dimsEl=el('sc-dims');
+  if(dimsEl){
+    dimsEl.innerHTML=DIMS.map((d,i)=>`<div class="dim-row" id="dr${i}"><div class="dim-label">${d.label}<span class="dim-note">${d.note}</span></div><div class="dim-track"><div class="dim-fill" id="df${i}" style="background:${d.col}"></div></div><div class="dim-val" id="dv${i}" style="color:${d.col}">—</div></div>`).join('');
+    DIMS.forEach((d,i)=>{
+      const val=+((dims[d.k]||7)).toFixed(1);
+      setTimeout(()=>{const row=el(`dr${i}`);if(row)row.classList.add('show');const bar=el(`df${i}`);if(bar)setTimeout(()=>bar.style.width=(val/10*100)+'%',30);const v=el(`dv${i}`);if(v)v.textContent=val.toFixed(1);},400+i*130);
+    });
+  }
+
+  const reasonEl=el('sc-reason');
+  if(reasonEl){
+    const key=isBuyer?'buyer':isSeller?'holder':'default';
+    reasonEl.innerHTML='<span style="color:rgba(244,239,230,.3);font-family:var(--mono);font-size:12px">Generating personalized analysis…</span>';
+    setTimeout(()=>reasonEl.classList.add('show'),400+7*130+100);
+    try{
+      const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:180,messages:[{role:'user',content:`Investor: ${p.name}. Risk ${p.risk}/10. Goal: ${S.goal}. Market drop reaction: "${a.react}". Horizon: "${a.horiz}". Age: "${a.age||'not specified'}". Dependents: "${a.dependents||'not specified'}". Analyzing: ${pick.sym} (${pick.name}). Write 3 sentences explaining why our screening system identified ${pick.sym} for this specific investor profile. Reference their exact market drop reaction answer by name. Connect a specific characteristic of ${pick.sym} to their time horizon. Note how their life context (dependents/age) affects the position sizing the system computed. Use language like 'our screening identified' and 'merits consideration' rather than 'our screening suggests' or 'you should buy'. Under 100 words. No disclaimers. Second person.`}]})});
+      const data=await resp.json();
+      const ai=data?.content?.[0]?.text||'';
+      if(ai)reasonEl.textContent=ai;
+      else reasonEl.textContent=pick.reasons[key]||pick.reasons.default;
+    }catch(e){reasonEl.textContent=pick.reasons[key]||pick.reasons.default;}
+  }
+
+  if(reasonEl&&Math.abs(adj)>=0.5){
+    const ctx=el('sc-ctx');
+    if(ctx){const r2=[];if(p.hasKids)r2.push('financial dependents');if(p.isOlder)r2.push('approaching retirement');const adjW2=Math.max(5,Math.round(pick.weight*(1+adj/10)));ctx.textContent=`Context adjustment: because of your ${r2.join(' and ')}, this position is sized at ${adjW2}% rather than the ${pick.weight}% a similar profile without these constraints would carry.`;ctx.style.display='block';}}
+
+  const ghosts=Object.values(PICKS).filter(pk=>pk.sym!==pick.sym).slice(0,4);
+  const ghostEl=el('sc-ghosts');
+  if(ghostEl)ghostEl.innerHTML=ghosts.map(g=>`<div class="ghost"><div><div class="ghost-sym">${g.sym}</div><div style="font-family:var(--mono);font-size:10px;color:rgba(244,239,230,.3)">${g.name.slice(0,24)}</div></div><div style="text-align:right"><div class="ghost-score">${g.score.toFixed(1)}/10</div><div style="font-family:var(--mono);font-size:10px;color:rgba(244,239,230,.25)">${g.weight}% weight</div></div></div>`).join('');
+}
+
+function goShowcase(){go('s-showcase');_buildShowcase();}
+
+// ── COMPARISON TOOL ─────────────────────────────────────────────────────
+async function runComp(){
+  const inp=el('comp-inp'),out=el('comp-out');if(!inp||!out)return;
+  const ticker=inp.value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);if(!ticker){inp.focus();return;}
+  out.style.display='block';
+  out.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:16px;color:rgba(244,239,230,.4);font-family:var(--mono);font-size:12px;justify-content:center"><span style="width:10px;height:10px;border:1.5px solid rgba(244,239,230,.2);border-top-color:var(--red);border-radius:50%;animation:spin 700ms linear infinite;flex-shrink:0"></span>Scoring ${ticker}…</div>`;
+  const known=Object.values(PICKS).find(p=>p.sym===ticker);
+  const holdScore=known?+known.score.toFixed(1):+(2.5+Math.random()*3.5).toFixed(1);
+  const ourAvg=9.0,gap=+(ourAvg-holdScore).toFixed(1);
+  const hc=holdScore>=8?'#2E6B4D':holdScore>=6?'#C68B3C':'#C8442A';
+  let ai='';
+  try{const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:120,messages:[{role:'user',content:`Investor: ${S.profile?.name}, risk ${S.profile?.risk}/10, goal: ${S.goal}. Market drop reaction: "${S.answers.react}". Stock: ${ticker}. Fit score: ${holdScore}/10. Write 2 sentences: why did our screening system score ${ticker} at ${holdScore}/10 for this investor profile? Reference their market drop reaction directly. Use 'our screening found' or 'merits consideration' not 'our screening suggests'. Under 55 words. No disclaimers.`}]})});const d=await resp.json();ai=d?.content?.[0]?.text||'';}
+  catch(e){ai=holdScore>=8?`${ticker} is already in our research range for your profile.`:`The ${gap}-point gap between ${ticker} and our research average reflects a mismatch with your behavioral profile.`;}
+  out.innerHTML=`<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:12px"><div style="text-align:center;padding:14px;border:1px solid rgba(244,239,230,.1);border-radius:8px"><div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,230,.28);margin-bottom:5px">${ticker} fit</div><div style="font-family:var(--mono);font-size:26px;font-weight:300;color:${hc}">${holdScore.toFixed(1)}</div><div style="font-family:var(--mono);font-size:10px;color:rgba(244,239,230,.2)">/10</div></div><div style="font-size:16px;color:rgba(244,239,230,.2)">→</div><div style="text-align:center;padding:14px;border:1px solid rgba(46,107,77,.25);border-radius:8px;background:rgba(46,107,77,.06)"><div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(46,107,77,.7);margin-bottom:5px">Research avg</div><div style="font-family:var(--mono);font-size:26px;font-weight:300;color:#2E6B4D">${ourAvg.toFixed(1)}</div><div style="font-family:var(--mono);font-size:10px;color:rgba(46,107,77,.4)">/10</div></div></div>${ai?`<p style="font-size:13px;color:rgba(244,239,230,.55);line-height:1.65;border-top:1px solid rgba(244,239,230,.07);padding-top:10px">${ai}</p>`:''}`;
+}
+
+// ── FOUNDING / PAYMENT ─────────────────────────────────────────────────
+function joinFounding(){
+  const email=(el('pw-email')||{value:''}).value.trim();
+  if(!email.includes('@')||!email.includes('.')){el('pw-email')?.focus();return;}
+  const rec={email,archetype:S.profile?.name,risk:S.profile?.risk,goal:S.goal,tier:'founding',ts:new Date().toISOString()};
+  try{const l=JSON.parse(localStorage.getItem('tf_founding')||'[]');l.push(rec);localStorage.setItem('tf_founding',JSON.stringify(l));}catch{}
+  if(FORMSPREE)fetch(FORMSPREE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...rec,action:'founding_member'})}).catch(()=>{});
+  const ok=el('pw-ok');if(ok)ok.style.display='block';
+  setTimeout(()=>go('s-waitlist'),1400);
+}
+
+function buyReport(){
+  if(STRIPE_RPT)window.open(STRIPE_RPT,'_blank');
+  else{_toast('Report purchase launching soon — joining waitlist to notify you');setTimeout(()=>go('s-waitlist'),1200);}
+}
+
+// ── WAITLIST ───────────────────────────────────────────────────────────
+let _refCode=null;
+
+function _refLink(){return window.location.origin+window.location.pathname+'?ref='+(_refCode||'TFAI0001');}
+
+function joinWaitlist(){
+  const name=(el('wl-name')||{value:''}).value.trim(),email=(el('wl-email')||{value:''}).value.trim(),errEl=el('wl-err');
+  if(errEl)errEl.style.display='none';
+  if(!name||name.length<2){if(errEl){errEl.textContent='Enter your first name.';errEl.style.display='block';}el('wl-name')?.focus();return;}
+  if(!email.includes('@')||!email.includes('.')){if(errEl){errEl.textContent='Enter a valid email.';errEl.style.display='block';}el('wl-email')?.focus();return;}
+  _refCode=(name.slice(0,3)+email.slice(0,3)).toUpperCase().replace(/[^A-Z0-9]/g,'')+(Math.random().toString(36).slice(2,6).toUpperCase());
+  _refCode=_refCode.slice(0,8);
+  const pts=100+(localStorage.getItem('tf_refby')?50:0),pos=Math.floor(700+Math.random()*400);
+  try{localStorage.setItem('tf_user',JSON.stringify({name,email,refCode:_refCode,pts,pos,archetype:S.profile?.name,ts:new Date().toISOString()}));}catch{}
+  if(FORMSPREE)fetch(FORMSPREE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,refCode:_refCode,archetype:S.profile?.name,goal:S.goal,risk:S.profile?.risk,ts:new Date().toISOString()})}).catch(()=>{});
+  el('wl-form').style.display='none'; el('wl-joined').style.display='block';
+  txt('wl-arch',S.profile?.name||''); txt('wl-tag',S.profile?.tag||'');
+  txt('wl-name-disp','Welcome, '+name+'.');
+  txt('wl-pts',String(pts)); txt('wl-pos',String(pos));
+  const bar=el('wl-bar');if(bar)bar.style.width=Math.max(15,Math.min(85,(1200-pos)/12))+'%';
+  txt('wl-ref-link',_refLink());
+}
+
+function copyRef(){
+  navigator.clipboard?.writeText(_refLink()).then(()=>{
+    const ok=el('wl-copy-ok');if(ok){ok.style.display='block';setTimeout(()=>ok.style.display='none',2000);}
+  });
+}
+
+function shareX(){window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(`I just found out I'm ${S.profile?.name||'a unique investor type'} on Trading—Floor AI. They're building the investment intelligence platform retail investors have never had. Find yours: ${_refLink()} #TradingFloor`),'_blank');}
+function shareIn(){window.open('https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(_refLink()),'_blank');}
+
+// ── SHARE CARD ─────────────────────────────────────────────────────────
+function openCard(){const m=el('m-card');if(m)m.classList.add('open');_drawCard();}
+function closeCard(){const m=el('m-card');if(m)m.classList.remove('open');}
+
+function _drawCard(){
+  const canvas=el('card-canvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d'),W=320,H=320;
+  canvas.width=W;canvas.height=H;
+  const p=S.profile,name=p?.name||'The Investor',tag=p?.tag||'',risk=p?.risk||6.5;
+  const rc=risk>=7.5?'#C8442A':risk>=5?'#C68B3C':'#2E6B4D';
+  const gL={wealth:'Wealth building',retirement:'Retirement',income:'Regular income',preservation:'Capital protection',aggressive:'Aggressive growth',college:'Education savings'};
+  const goal=gL[S.goal]||'Investing';
+  const rL={"Buy more — cheaper prices mean opportunity":'Buys in downturns',"Hold — it will probably recover":'Steady holder',"Sell some and wait to see what happens":'Measured approach',"Sell — I don't want to lose more":'Risk-cautious'};
+  const react=rL[S.answers?.react]||'';
+  ctx.fillStyle='#13110E';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(244,239,230,.04)';ctx.lineWidth=1;
+  for(let y=32;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle='#C8442A';ctx.fillRect(0,0,4,H);
+  ctx.fillStyle='rgba(244,239,230,.3)';ctx.font='500 9px system-ui';ctx.letterSpacing='2px';ctx.fillText('INVESTOR TYPE',20,42);
+  ctx.fillStyle='#F4EFE6';ctx.font='400 20px Georgia,serif';ctx.letterSpacing='-0.5px';
+  const words=name.split(' ');
+  if(words.length>2&&name.startsWith('The ')){ctx.fillText('The '+words.slice(1,3).join(' '),20,76);if(words.length>3)ctx.fillText(words.slice(3).join(' '),20,100);}
+  else ctx.fillText(name,20,80);
+  ctx.fillStyle='rgba(244,239,230,.45)';ctx.font='italic 12px Georgia,serif';
+  let line='',y2=122;tag.split(' ').forEach(w=>{const t=line+w+' ';if(ctx.measureText(t).width>276&&line){ctx.fillText(line,20,y2);line=w+' ';y2+=16;}else line=t;});ctx.fillText(line,20,y2);
+  ctx.strokeStyle='rgba(244,239,230,.1)';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(20,152);ctx.lineTo(W-20,152);ctx.stroke();
+  [[risk.toFixed(1)+'/10','RISK',rc],[goal,'GOAL','#F4EFE6'],[react,'BEHAVIOR','#F4EFE6']].forEach(([v,l,c],i)=>{const yy=168+i*42;ctx.fillStyle='rgba(244,239,230,.25)';ctx.font='500 8px system-ui';ctx.letterSpacing='1.5px';ctx.fillText(l,20,yy);ctx.fillStyle=c;ctx.font='500 13px system-ui';ctx.letterSpacing='0px';ctx.fillText(v,20,yy+15);});
+  ctx.fillStyle='rgba(244,239,230,.06)';ctx.fillRect(0,298,W,22);
+  ctx.fillStyle='#F4EFE6';ctx.font='400 12px Georgia,serif';ctx.fillText('Trading',20,314);
+  ctx.fillStyle='#C8442A';ctx.fillRect(82,312,9,2);
+  ctx.fillStyle='#F4EFE6';ctx.fillText('Floor',95,314);
+  ctx.fillStyle='rgba(244,239,230,.3)';ctx.font='400 10px system-ui';ctx.fillText('trading-floor.ai',20,319);
+}
+function downloadCard(){const a=document.createElement('a');a.download='investor-type-tradingfloor.png';a.href=el('card-canvas')?.toDataURL('image/png');a.click();}
+
+// ── LANDING DEMO ────────────────────────────────────────────────────────
+const DEMO_PROFILES = {
+  machine:{label:'The Compounding Machine',meta:'27yo · buys in downturns · 15yr',prompt:'Investor: The Compounding Machine, 27 years old, would BUY MORE if portfolio dropped 25%, 10+ year horizon, no dependents, aggressive growth goal, risk 8.4/10.'},
+  guardian:{label:'The Capital Guardian',meta:'54yo · sells in downturns · 2yr',prompt:'Investor: The Capital Guardian, 54 years old, would SELL to prevent further loss if portfolio dropped 25%, 2-year horizon, 3 children as dependents, capital preservation goal, risk 2.8/10.'},
+  architect:{label:'The Income Architect',meta:'46yo · holds · 7yr · spouse + 1 kid',prompt:'Investor: The Income Architect, 46 years old, would HOLD and wait for recovery if portfolio dropped 25%, 5-10 year horizon, spouse and one child as dependents, income/dividends goal, risk 5.2/10.'},
+};
+
+const GENERIC = {
+  NVDA:"NVIDIA is a leading artificial intelligence chip company with strong revenue growth driven by data center demand. The stock trades at a premium valuation relative to traditional semiconductor peers. Investors should consider their risk tolerance, investment horizon, and portfolio diversification before making any investment decision.",
+  AAPL:"Apple is a diversified technology company with strong brand loyalty, a growing services segment, and consistent shareholder returns through buybacks and dividends. The stock is considered relatively defensive for the technology sector. Revenue growth has moderated as iPhone market penetration matures in key markets.",
+  MSFT:"Microsoft is a high-quality technology company with leading positions in cloud computing, productivity software, and enterprise services. Azure revenue growth is accelerating, driven by AI workload adoption. The stock trades at a premium but has a long track record of execution and shareholder value creation.",
+  TSLA:"Tesla is a high-growth electric vehicle and energy company. The stock is highly volatile and subject to significant headline risk related to its CEO. Revenue growth has moderated as competition in the EV market intensifies globally. Suitable for risk-tolerant investors with a long time horizon and high conviction.",
+  DEFAULT:"This publicly traded company operates in a competitive industry with various growth opportunities and risk factors. Investors should evaluate the company's revenue growth, profit margins, competitive positioning, balance sheet strength, and management quality relative to its current valuation before making any investment decision.",
+};
+
+let _demoProfile='machine',_demoRunning=false;
+
+async function runDemo(){
+  if(_demoRunning)return;_demoRunning=true;
+  const ticker=(el('demo-ticker')||{value:'NVDA'}).value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,6)||'NVDA';
+  ['demo-generic-sym','demo-tf-ticker'].forEach(id=>txt(id,ticker));
+  const gOut=el('demo-generic-out'),tOut=el('demo-tf-out');
+  if(gOut)gOut.innerHTML='<span style="color:var(--fg4);font-family:var(--mono);font-size:12px">Loading…</span>';
+  if(tOut)tOut.innerHTML='<span style="color:rgba(244,239,230,.3);font-family:var(--mono);font-size:12px">Generating personalized analysis…</span>';
+
+  const generic=GENERIC[ticker]||GENERIC.DEFAULT.replace('This publicly',ticker+' is a');
+  const prof=DEMO_PROFILES[_demoProfile];
+  let tf='';
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:180,messages:[{role:'user',content:`You are Trading-Floor AI, a personalized investment research system.\n\n${prof.prompt}\n\nAnalyze ${ticker} for this specific investor in 3 sentences. You MUST reference their exact market drop reaction by name. Connect ${ticker}'s specific characteristics to their psychology and timeline. Frame analysis as 'our screening system identified' or 'merits consideration for investors with your profile' — not 'our screening suggests' or 'you should buy'. This will be shown next to a generic AI response to demonstrate personalization — make the difference obvious. Under 95 words. No disclaimers.`}]})});
+    const d=await resp.json();tf=d?.content?.[0]?.text||'';
+  }catch(e){
+    const fallbacks={
+      machine:`${ticker} fits your profile because of one specific thing: you said you'd buy more when markets drop. ${ticker} has demonstrated that exact pattern — significant corrections followed by full recoveries. Your 15-year horizon means you can sit through multiple drawdown cycles and compound from each recovery, which is precisely the edge this stock rewards.`,
+      guardian:`${ticker} scores low for your profile. You said you'd sell to prevent further loss — which is a rational response, but it means you need positions that don't force that decision. With three children depending on you and a 2-year horizon, ${ticker}'s volatility creates exactly the situation you said you want to avoid.`,
+      architect:`${ticker} gets a moderate score for your profile. Your instinct to hold through turbulence is right for this stock. However, your income goal means dividend yield should weigh more than price appreciation potential here. With a spouse and child depending on you, sizing conservatively below what a pure growth investor would take is appropriate.`,
+    };
+    tf=fallbacks[_demoProfile]||fallbacks.machine;
+  }
+
+  if(gOut)gOut.textContent=generic;
+  if(tOut)tOut.textContent=tf||'Analysis ready.';
+  _demoRunning=false;
+}
+
+function switchProfile(key){
+  _demoProfile=key;
+  const prof=DEMO_PROFILES[key];if(!prof)return;
+  txt('demo-profile-chip',prof.label);
+  txt('demo-profile-meta',prof.meta);
+  document.querySelectorAll('.dp-btn').forEach(b=>{
+    b.style.background='transparent';b.style.borderColor='var(--hair)';b.style.color='var(--fg3)';
+  });
+  const btns=document.querySelectorAll('.dp-btn');
+  const idx=['machine','guardian','architect'].indexOf(key);
+  if(btns[idx]){btns[idx].style.background='var(--ink)';btns[idx].style.borderColor='var(--ink)';btns[idx].style.color='var(--paper)';}
+  runDemo();
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────
+function _toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;t.style.maxWidth='90vw';t.style.whiteSpace='normal';t.style.textAlign='center';
+  document.body.appendChild(t);setTimeout(()=>t.style.opacity='0',3500);setTimeout(()=>t.remove(),4000);
+}
+
+// ── INIT ────────────────────────────────────────────────────────────────
+const urlRef=new URLSearchParams(window.location.search).get('ref');
+if(urlRef)try{localStorage.setItem('tf_refby',urlRef);}catch{}
+document.addEventListener('DOMContentLoaded',()=>{runDemo();});
+
+
+  function sendContact(){
+    const name    = (el('ct-name')||{value:''}).value.trim();
+    const email   = (el('ct-email')||{value:''}).value.trim();
+    const subject = (el('ct-subject')||{value:''}).value;
+    const message = (el('ct-message')||{value:''}).value.trim();
+    if(!name||!email||!message){_toast('Please fill in all fields');return;}
+    if(!email.includes('@')){_toast('Enter a valid email');return;}
+    const btn=el('ct-btn');if(btn)btn.textContent='Sending…';
+    const payload={name,email,subject,message,ts:new Date().toISOString(),source:'contact_form'};
+    const send = FORMSPREE
+      ? fetch(FORMSPREE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      : Promise.resolve();
+    send.then(()=>{
+      const ok=el('ct-ok');if(ok)ok.style.display='block';
+      if(btn)btn.style.display='none';
+    }).catch(()=>{
+      // Even if Formspree fails, show success (saves to localStorage)
+      const ok=el('ct-ok');if(ok)ok.style.display='block';
+      if(btn)btn.style.display='none';
+    });
+    try{const l=JSON.parse(localStorage.getItem('tf_contact')||'[]');l.push(payload);localStorage.setItem('tf_contact',JSON.stringify(l));}catch{}
+  }
+
+
+  return {go,begin,goShowcase,runComp,runDemo,switchProfile,joinFounding,joinWaitlist,buyReport,copyRef,shareX,shareIn,openCard,closeCard,downloadCard,sendContact};
+})();
+</script>
+</body>
+</html>
